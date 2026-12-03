@@ -1,0 +1,117 @@
+schema: spec-driven
+
+context: |
+  PROYECTO
+  DuelDB es un banco de pruebas automatizado y reproducible que compara
+  PostgreSQL (JSONB) y MongoDB en ingesta y consulta concurrente de eventos
+  semiestructurados. Es el proyecto de tesis de Sebastian (UNL, Computación).
+  El rigor experimental (equidad entre motores, reproducibilidad, validez
+  estadística) pesa más que la velocidad de desarrollo.
+
+  FUENTES DE VERDAD (léelas antes de redactar cualquier artefacto)
+  - docs/propuesta.md: requisitos RF/RNF, reglas de negocio RN, casos de uso CU,
+    modelo de dominio, arquitectura y BPMN.
+  - docs/decisiones/ADR-*.md: decisiones tomadas. Si un ADR contradice la
+    propuesta, gana el ADR más reciente.
+  No inventes requisitos. Si algo es ambiguo o falta, regístralo como pregunta
+  abierta y detente a preguntar; no lo resuelvas en silencio.
+
+  IDIOMA
+  Redacta todos los artefactos en español. Mantén los IDs (RF01, RN06, CU-02)
+  y los nombres de módulos del dominio tal como aparecen en la propuesta.
+
+  RESTRICCIONES DEL EXPERIMENTO (no negociables)
+  - Un solo motor activo por prueba, siempre desde estado limpio (RN01).
+  - Límites idénticos de CPU, RAM y disco, verificables en cada prueba (RN01, RNF02).
+  - Dataset con semilla fija y hash idéntico para ambos motores (RN03, RNF01).
+    Toda aleatoriedad usa la semilla del experimento.
+  - Calentamiento antes de medir; sus métricas se descartan (RN04).
+  - Una prueba es válida si error < 1 % y sin fallos de entorno; si no, se
+    descarta y se repite; tras 3 descartes se detiene (RN06).
+  - Los umbrales (5 repeticiones, 1 % de error, 3 descartes) son configurables
+    por experimento. Nunca los escribas como constantes fijas en el código.
+  - Todo lo no equiparable entre motores se documenta (RN02).
+  - Se registran versión, configuración, semilla, parámetros y resultados
+    crudos de cada prueba (RN08).
+
+  DECISIONES VIGENTES (detalle en docs/decisiones/)
+  - Solo Linux x86-64 nativo con Docker Engine y cgroups v2 (ADR-001).
+  - Métricas de recursos como MuestraRecurso hija de Prueba, con agregados en
+    Resultado; tamaños en bytes int64 (ADR-002).
+  - Estadísticos: media, mediana, desviación estándar muestral, IC95 (t de
+    Student), mínimo, máximo y n. Percentiles p50/p95/p99 sobre las muestras de
+    todos los clientes juntas, nunca promediando por cliente (ADR-003).
+  - El Orquestador corre en contenedor con el socket de Docker montado;
+    excepción documentada a RNF08 (ADR-004).
+  - Escenarios INGESTA, CONSULTA y MIXTO configurables en YAML; carga
+    closed-loop (limitación: no corrige coordinated omission) (ADR-005).
+  - Durabilidad equivalente: PostgreSQL fsync/synchronous_commit/full_page_writes
+    activos; MongoDB journaling con writeConcern {w:1, j:true}; versiones
+    fijadas por digest de imagen (ADR-006).
+
+  ARQUITECTURA
+  Módulos de responsabilidad única: Orquestador, Gestor de entorno, Generador de
+  datos, Generador de carga, Recolector de métricas, Analizador estadístico,
+  Generador de reportes y Almacén de resultados. Los motores se acceden mediante
+  una interfaz común "Ingesta y consulta". Agregar un motor o escenario debe
+  hacerse implementando esa interfaz, sin modificar el núcleo (RNF05). El Almacén
+  de resultados es independiente de los motores evaluados.
+
+  STACK
+  Python 3.12+, pyproject.toml, pytest. Carga: psycopg, PyMongo y
+  multiprocessing. Datos: random/NumPy. Métricas: SDK de Docker para Python.
+  Estadística: pandas/NumPy. Reportes: Jinja2 (HTML, PDF, CSV). Configuración
+  YAML y CLI. Entorno con Docker Compose, levantado con un solo comando.
+  Credenciales solo por variables de entorno, nunca en código ni en YAML.
+
+  ORDEN DE CONSTRUCCIÓN DEL MVP (un change por ítem)
+  1 esqueleto-cli-config, 2 almacen-resultados, 3 gestor-entorno,
+  4 generador-datos, 5 interfaz-motores-ingesta, 6 orquestador-repeticion-validacion,
+  7 recolector-metricas, 8 escenarios-consulta-mixto, 9 analizador-estadistico,
+  10 reportes, 11 consulta-historicos.
+  Alcance MVP: una instancia por motor, de 2 a 3 escenarios. Fuera de alcance:
+  replicación, sharding, nube y optimización exhaustiva de cada motor.
+
+rules:
+  proposal:
+    - Indica qué RF, RN, RNF y CU de docs/propuesta.md cubre el change.
+    - Declara siempre qué queda fuera de alcance.
+    - Lista las preguntas abiertas en una sección propia; no las resuelvas tú.
+    - Mantén la propuesta bajo 500 palabras.
+  specs:
+    - Cada requisito cita el ID (RF/RN/RNF) del que proviene.
+    - Cada requisito tiene al menos un escenario verificable y medible.
+    - Los umbrales numéricos se expresan como parámetros configurables con su
+      valor por defecto, nunca como valores fijos.
+    - Si el requisito afecta a ambos motores, especifica el comportamiento para
+      PostgreSQL y para MongoDB, y marca lo no equiparable (RN02).
+  design:
+    - Justifica cada decisión con un atributo de calidad o una regla (RN/RNF),
+      como en la sección 4.6 de la propuesta.
+    - Si tomas una decisión técnica relevante que no está en un ADR, propón uno
+      en docs/decisiones/ en lugar de decidirla en silencio.
+    - Describe los riesgos para la validez del experimento (sesgo de medición,
+      equidad, reproducibilidad).
+    - Respeta la arquitectura modular y la interfaz común de motores.
+  tasks:
+    - Cada tarea cabe en un commit y no pasa de 2 horas.
+    - Cada tarea lista los IDs que implementa y las pruebas que la verifican.
+    - Para la lógica verificable (estadística, validación de pruebas, hash del
+      dataset, validación de configuración) escribe primero la prueba.
+    - Ordena las tareas de forma que el proyecto compile y sus pruebas pasen
+      después de cada una.
+
+operations:
+  apply:
+    guidance:
+      - Implementa una sola tarea a la vez y detente al terminar para que yo la revise.
+      - Referencia los IDs (RF/RN/RNF/CU) en docstrings y nombres de pruebas.
+      - Ejecuta las pruebas antes de marcar una tarea como hecha.
+      - Mantén el resumen final breve: qué cambió, qué pruebas pasaron y qué sigue.
+      - No modifiques docs/propuesta.md ni los ADR; si hace falta un cambio,
+        propónlo y espera mi aprobación.
+  archive:
+    guidance:
+      - Antes de archivar, verifica que cada requisito de la spec tiene
+        evidencia (prueba o verificación) y señala los que no.
+      - Resume el resultado del archivo e indica qué punto abierto quedó pendiente.
