@@ -52,11 +52,15 @@ El sistema SHALL validar contra **mínimos configurables**; los mínimos del sis
 - **THEN** se rechaza con campo y motivo [RN01]
 
 ### Requirement: Umbrales como parámetros, no constantes
-El sistema SHALL expresar todo umbral numérico (`repeticiones`, `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`, `intervaloMuestreo`, `umbralError`, `maxDescartes`, mínimos) como parámetro configurable con valor por defecto, nunca como constante fija; por defecto `umbralError=1%`, `maxDescartes=3`, `repeticiones=5`. [RN04, RN05, RN06, CU-01; regla openspec `specs`; AGENTS]
+El sistema SHALL expresar todo umbral numérico como parámetro configurable sin constante fija. El sistema SHALL usar valor por defecto SOLO para `repeticiones=5`, `umbralError=1%`, `maxDescartes=3`, `intervaloMuestreo=1s`. `duracionWarmup`, `duracionMedicion`, `timeoutOperacion` SHALL ser obligatorios sin valor por defecto; se definirán en el change que los use. [RN04, RN05, RN06, CU-01; ADR-002; no inventar]
 
-#### Scenario: Umbrales omitidos usan default
-- **WHEN** el investigador omite un umbral
+#### Scenario: Umbral con default omitido usa default
+- **WHEN** el investigador omite `repeticiones`, `umbralError`, `maxDescartes` o `intervaloMuestreo`
 - **THEN** se aplica el valor por defecto declarado [RN04, RN05, RN06]
+
+#### Scenario: Campo obligatorio sin default ausente
+- **WHEN** el investigador omite `duracionWarmup`, `duracionMedicion` o `timeoutOperacion`
+- **THEN** se rechaza con campo y motivo; NO se aplica valor por defecto [RNF04; CU-01 p.2 + 2a]
 
 #### Scenario: Umbral sobreescrito
 - **WHEN** el investigador fija un umbral válido
