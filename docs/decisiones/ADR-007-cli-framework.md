@@ -2,7 +2,7 @@
 
 ## Estado
 
-Propuesta
+Aceptada
 
 ## Fecha
 
