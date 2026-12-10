@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Inicio — DuelDB | Benchmarking Académico</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#dae2fd",
+            "secondary-fixed": "#91fb7b",
+            "on-secondary-fixed-variant": "#015300",
+            "on-error": "#ffffff",
+            "primary-fixed": "#cde5ff",
+            "tertiary-fixed": "#ffddb0",
+            "secondary-container": "#91fb7b",
+            "tertiary": "#664400",
+            "surface-dim": "#d2d9f4",
+            "on-tertiary-container": "#ffdaa6",
+            "tertiary-container": "#835b13",
+            "on-primary-fixed": "#001d32",
+            "on-secondary-fixed": "#002200",
+            "surface": "#faf8ff",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#c9e3ff",
+            "error": "#ba1a1a",
+            "on-surface": "#131b2e",
+            "on-tertiary-fixed-variant": "#614000",
+            "secondary": "#026e00",
+            "surface-container": "#eaedff",
+            "primary-fixed-dim": "#9acbfb",
+            "primary-container": "#336791",
+            "surface-container-high": "#e2e7ff",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "surface-bright": "#faf8ff",
+            "on-background": "#131b2e",
+            "surface-variant": "#dae2fd",
+            "on-surface-variant": "#41474e",
+            "on-tertiary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#2e628c",
+            "on-tertiary-fixed": "#281800",
+            "secondary-fixed-dim": "#76dd62",
+            "background": "#faf8ff",
+            "on-primary-fixed-variant": "#0b4a73",
+            "primary": "#134f77",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#027500",
+            "outline": "#72787f",
+            "error-container": "#ffdad6",
+            "inverse-primary": "#9acbfb",
+            "surface-container-low": "#f2f3ff",
+            "outline-variant": "#c1c7cf",
+            "tertiary-fixed-dim": "#f2be6d",
+            "inverse-surface": "#283044"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+<link href="prototype.css" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-background antialiased flex h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="flex flex-col justify-between h-screen w-64 px-4 py-6 bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant dark:border-outline shrink-0">
+<div>
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 mb-8">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[20px]">database</span>
+</div>
+<div>
+<div class="text-headline-md font-headline-md text-primary dark:text-inverse-primary leading-none">DuelDB</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant mt-1">Benchmarking Académico</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Navegación principal" class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary pl-3 bg-surface-container transition-colors duration-150" href="index.html">
+<span class="material-symbols-outlined text-[20px]">home</span>
+<span>Inicio</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="nuevo-experimento.html">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>Nuevo experimento</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="ejecucion.html">
+<span class="material-symbols-outlined text-[20px]">play_circle</span>
+<span>Ejecución en curso</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="resultados.html">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Resultados</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="historicos.html">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Históricos</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="configuracion.html">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Configuración</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="pt-4 border-t border-outline-variant space-y-2.5 px-2">
+<div class="flex items-center gap-2.5 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">tag</span>
+<span>v2.4.0</span>
+</div>
+<div class="flex items-center gap-2.5 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">dns</span>
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span>Docker Engine conectado</span>
+</div>
+</div>
+</aside>
+<!-- Main Wrapper -->
+<div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full h-16 px-6 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shrink-0">
+<!-- Search Bar on Left -->
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full h-9 pl-9 pr-4 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container transition-colors" placeholder="Buscar experimentos por nombre, semilla o escenario..." type="text"/>
+</div>
+<!-- Trailing Actions & Profile -->
+<div class="flex items-center gap-4">
+<button aria-label="Notificaciones" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A clean, professional headshot portrait of a male academic researcher in his forties wearing glasses and a dark navy blazer over a crisp light shirt, set against a neutral, softly lit modern university laboratory background. The lighting is bright and even, matching a sober, scientific light-mode corporate aesthetic with subtle cool slate and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGzPcMLuGa1T03c-hRDN0I9Y_DSxWMl4Kc3C8SM1UAAEFiJTNFCBiaWTqVaBSRjUk-dbdRDhMKFl7DOMdIgLAkL0h2Hztof36jehN8lRJJjD5Eo35z_u6f8OsoMHNBgD7Xv_PC3PTqyOcyl6rphZ_MguLe2meLnqXuADSI79JYUC9OO4Ghqd3JYWc7-YhxdXlR700SMEYaiU7bTPLcofNSzpjQ20C9i2G8js7wBhNc3FFoxsqP40sJijlWpPhz3Q"/>
+<div class="text-left">
+<div class="text-label-lg font-label-lg text-on-surface leading-tight">Dr. Carlos Mendoza — Investigador</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Scrollable Main Content -->
+<main class="flex-1 overflow-y-auto p-6">
+<div class="max-w-[1440px] mx-auto space-y-6">
+<!-- Main Header -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface">Panel de experimentos</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-0.5">Comparación reproducible PostgreSQL JSONB vs MongoDB</p>
+</div>
+<button class="inline-flex items-center gap-2 px-4 py-2 bg-on-surface text-on-primary rounded-lg text-label-lg font-label-lg hover:bg-primary transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Nuevo experimento</span>
+</button>
+</div>
+<!-- 5 KPI Cards Row -->
+<section aria-label="Indicadores clave" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-md font-label-md text-on-surface-variant">Experimentos ejecutados</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="mt-3">
+<div class="text-headline-md font-headline-md text-on-surface tabular-nums">24</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Últimos 30 días</div>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-md font-label-md text-on-surface-variant">Corridas válidas vs descartadas</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="mt-3">
+<div class="text-title-lg font-title-lg text-on-surface tabular-nums">118 válidas <span class="text-on-surface-variant font-normal">/</span> <span class="text-error">4 descartadas</span></div>
+<div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Tasa de validez: 96.7%</div>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-md font-label-md text-on-surface-variant">Última comparación: Throughput</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="mt-3 space-y-1">
+<div class="flex items-center justify-between text-body-md font-body-md">
+<span class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary-container"></span>PostgreSQL</span>
+<span class="font-semibold text-primary-container tabular-nums">4,820 ev/s</span>
+</div>
+<div class="flex items-center justify-between text-body-md font-body-md">
+<span class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-secondary"></span>MongoDB</span>
+<span class="font-semibold text-secondary tabular-nums">5,190 ev/s</span>
+</div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-md font-label-md text-on-surface-variant">Última comparación: Latencia p95</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="mt-3 space-y-1">
+<div class="flex items-center justify-between text-body-md font-body-md">
+<span class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary-container"></span>PostgreSQL</span>
+<span class="font-semibold text-primary-container tabular-nums">18.4 ms</span>
+</div>
+<div class="flex items-center justify-between text-body-md font-body-md">
+<span class="flex items-center gap-1.5 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-secondary"></span>MongoDB</span>
+<span class="font-semibold text-secondary tabular-nums">15.2 ms</span>
+</div>
+</div>
+</div>
+<!-- KPI 5 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-md font-label-md text-on-surface-variant">Estado del entorno</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-3">
+<div class="text-title-sm font-title-sm text-on-surface">Contenedores limpios</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Recursos idénticos (4 vCPU, 8 GB RAM)</div>
+</div>
+</div>
+</section>
+<!-- Grouped Bar Chart Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+<div>
+<h2 class="text-title-lg font-title-lg text-on-surface">Comparativa PostgreSQL vs MongoDB por escenario (demo)</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5" id="chart-subtitle">Métrica actual: Throughput (eventos/s) — Mayor valor indica mejor rendimiento</p>
+</div>
+<div class="flex items-center gap-6">
+<!-- Legend -->
+<div class="flex items-center gap-4 text-label-md font-label-md">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm bg-primary-container"></span>
+<span class="text-on-surface">PostgreSQL JSONB</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm bg-secondary"></span>
+<span class="text-on-surface">MongoDB</span>
+</div>
+</div>
+<!-- Metric Selector -->
+<div class="flex items-center gap-2">
+<label class="text-label-md font-label-md text-on-surface-variant" for="metric-select">Métrica:</label>
+<select class="h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container" id="metric-select">
+<option selected="" value="throughput">Throughput (eventos/s)</option>
+<option value="p50">Latencia p50 (ms)</option>
+<option value="p95">Latencia p95 (ms)</option>
+<option value="p99">Latencia p99 (ms)</option>
+<option value="cpu">CPU (%)</option>
+<option value="ram">RAM (GB)</option>
+<option value="io">E/S (MB/s)</option>
+<option value="storage">Almacenamiento (GB)</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Chart Container -->
+<div class="relative h-64 flex flex-col justify-end pt-6 pb-2">
+<!-- Horizontal Gridlines -->
+<div class="absolute inset-x-0 top-6 bottom-8 flex flex-col justify-between pointer-events-none">
+<div class="border-b border-outline-variant/60 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 tabular-nums" id="y-max">6,000</span></div>
+<div class="border-b border-outline-variant/60 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 tabular-nums" id="y-75">4,500</span></div>
+<div class="border-b border-outline-variant/60 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 tabular-nums" id="y-50">3,000</span></div>
+<div class="border-b border-outline-variant/60 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 tabular-nums" id="y-25">1,500</span></div>
+<div class="border-b border-outline-variant w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 tabular-nums">0</span></div>
+</div>
+<!-- Bars Grid -->
+<div class="relative z-10 grid grid-cols-3 gap-8 h-full pl-12 pr-4 items-end pb-6" id="chart-bars">
+<!-- Scenario 1: INGESTA -->
+<div class="flex flex-col items-center h-full justify-end">
+<div class="flex items-end gap-3 h-full w-full justify-center">
+<div class="flex flex-col items-center justify-end h-full w-14 group">
+<span class="text-label-sm font-label-sm text-primary-container mb-1 tabular-nums" data-val="pg-ingesta">4,820</span>
+<div class="w-full bg-primary-container rounded-t-sm transition-all duration-300" data-bar="pg-ingesta" style="height: 80%;"></div>
+</div>
+<div class="flex flex-col items-center justify-end h-full w-14 group">
+<span class="text-label-sm font-label-sm text-secondary mb-1 tabular-nums" data-val="mg-ingesta">5,190</span>
+<div class="w-full bg-secondary rounded-t-sm transition-all duration-300" data-bar="mg-ingesta" style="height: 86%;"></div>
+</div>
+</div>
+<span class="text-label-md font-label-md text-on-surface mt-2">INGESTA</span>
+</div>
+<!-- Scenario 2: CONSULTA -->
+<div class="flex flex-col items-center h-full justify-end">
+<div class="flex items-end gap-3 h-full w-full justify-center">
+<div class="flex flex-col items-center justify-end h-full w-14 group">
+<span class="text-label-sm font-label-sm text-primary-container mb-1 tabular-nums" data-val="pg-consulta">3,940</span>
+<div class="w-full bg-primary-container rounded-t-sm transition-all duration-300" data-bar="pg-consulta" style="height: 65%;"></div>
+</div>
+<div class="flex flex-col items-center justify-end h-full w-14 group">
+<span class="text-label-sm font-label-sm text-secondary mb-1 tabular-nums" data-val="mg-consulta">3,410</span>
+<div class="w-full bg-secondary rounded-t-sm transition-all duration-300" data-bar="mg-consulta" style="height: 57%;"></div>
+</div>
+</div>
+<span class="text-label-md font-label-md text-on-surface mt-2">CONSULTA</span>
+</div>
+<!-- Scenario 3: MIXTO -->
+<div class="flex flex-col items-center h-full justify-end">
+<div class="flex items-end gap-3 h-full w-full justify-center">
+<div class="flex flex-col items-center justify-end h-full w-14 group">
+<span class="text-label-sm font-label-sm text-primary-container mb-1 tabular-nums" data-val="pg-mixto">4,150</span>
+<div class="w-full bg-primary-container rounded-t-sm transition-all duration-300" data-bar="pg-mixto" style="height: 69%;"></div>
+</div>
+<div class="flex flex-col items-center justify-end h-full w-14 group">
+<span class="text-label-sm font-label-sm text-secondary mb-1 tabular-nums" data-val="mg-mixto">4,280</span>
+<div class="w-full bg-secondary rounded-t-sm transition-all duration-300" data-bar="mg-mixto" style="height: 71%;"></div>
+</div>
+</div>
+<span class="text-label-md font-label-md text-on-surface mt-2">MIXTO</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Section: 2 Columns (8 cols Table + 4 cols Side Panel) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Recent Experiments Table (8 cols) -->
+<div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-5 py-4 border-b border-outline-variant flex items-center justify-between">
+<h2 class="text-title-lg font-title-lg text-on-surface">Experimentos recientes (demo)</h2>
+<a class="text-label-md font-label-md text-primary hover:underline" href="historicos.html">Ver todos</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-3 px-4 font-medium">Nombre</th>
+<th class="py-3 px-4 font-medium">Fecha</th>
+<th class="py-3 px-4 font-medium">Motores</th>
+<th class="py-3 px-4 font-medium">Escenarios</th>
+<th class="py-3 px-4 font-medium text-center">Repeticiones</th>
+<th class="py-3 px-4 font-medium">Semilla</th>
+<th class="py-3 px-4 font-medium">Estado</th>
+<th class="py-3 px-4 font-medium">Reporte</th>
+<th class="py-3 px-4 font-medium text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4 font-medium text-on-surface">EXP-2025-024_IoT_Burst</td>
+<td class="py-3 px-4 text-on-surface-variant tabular-nums">12/05/2025 14:20</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">PG</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">MG</span>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">INGESTA, MIXTO</td>
+<td class="py-3 px-4 text-center tabular-nums">5</td>
+<td class="py-3 px-4 font-mono text-on-surface-variant tabular-nums">0x4F9A21</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">VÁLIDA</span>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 text-primary">
+<button type="button" title="Descargar PDF">PDF</button>
+<span class="text-outline-variant">·</span>
+<button type="button" title="Descargar CSV">CSV</button>
+<span class="text-outline-variant">·</span>
+<button type="button" title="Ver HTML">HTML</button>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Ver resultados" type="button"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Repetir" type="button"><span class="material-symbols-outlined text-[18px]">replay</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Exportar" type="button"><span class="material-symbols-outlined text-[18px]">download</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4 font-medium text-on-surface">EXP-2025-023_JSON_Nested</td>
+<td class="py-3 px-4 text-on-surface-variant tabular-nums">12/05/2025 11:05</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">PG</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">MG</span>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">CONSULTA</td>
+<td class="py-3 px-4 text-center tabular-nums">5</td>
+<td class="py-3 px-4 font-mono text-on-surface-variant tabular-nums">0x8B12C0</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">EN CURSO</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">—</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Ver resultados" type="button"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Repetir" type="button"><span class="material-symbols-outlined text-[18px]">replay</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Exportar" type="button"><span class="material-symbols-outlined text-[18px]">download</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4 font-medium text-on-surface">EXP-2025-022_High_Concurrency</td>
+<td class="py-3 px-4 text-on-surface-variant tabular-nums">11/05/2025 18:45</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">PG</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">MG</span>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">INGESTA, CONSULTA, MIXTO</td>
+<td class="py-3 px-4 text-center tabular-nums">7</td>
+<td class="py-3 px-4 font-mono text-on-surface-variant tabular-nums">0x11D4E8</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">VÁLIDA</span>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 text-primary">
+<button type="button">PDF</button>
+<span class="text-outline-variant">·</span>
+<button type="button">CSV</button>
+<span class="text-outline-variant">·</span>
+<button type="button">HTML</button>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Ver resultados" type="button"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Repetir" type="button"><span class="material-symbols-outlined text-[18px]">replay</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Exportar" type="button"><span class="material-symbols-outlined text-[18px]">download</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4 font-medium text-on-surface">EXP-2025-021_Index_GIN_Test</td>
+<td class="py-3 px-4 text-on-surface-variant tabular-nums">10/05/2025 16:12</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">PG</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">MG</span>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">CONSULTA</td>
+<td class="py-3 px-4 text-center tabular-nums">5</td>
+<td class="py-3 px-4 font-mono text-on-surface-variant tabular-nums">0x9A03F1</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-label-sm">DESCARTADA</span>
+</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 text-primary">
+<button type="button">CSV</button>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Ver resultados" type="button"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Repetir" type="button"><span class="material-symbols-outlined text-[18px]">replay</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Exportar" type="button"><span class="material-symbols-outlined text-[18px]">download</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4 font-medium text-on-surface">EXP-2025-020_Stress_Write</td>
+<td class="py-3 px-4 text-on-surface-variant tabular-nums">09/05/2025 09:30</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">PG</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm">MG</span>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">INGESTA</td>
+<td class="py-3 px-4 text-center tabular-nums">5</td>
+<td class="py-3 px-4 font-mono text-on-surface-variant tabular-nums">0x3E77B2</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container text-label-sm font-label-sm">FALLIDA</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">—</td>
+<td class="py-3 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Ver resultados" type="button"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Repetir" type="button"><span class="material-symbols-outlined text-[18px]">replay</span></button>
+<button class="p-1 text-on-surface-variant hover:text-primary rounded" title="Exportar" type="button"><span class="material-symbols-outlined text-[18px]">download</span></button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Side Panel: Discarded / Failed Runs (4 cols) -->
+<div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div>
+<h2 class="text-title-lg font-title-lg text-on-surface">Pruebas descartadas / fallos recientes (demo)</h2>
+<div class="mt-2 p-3 rounded-lg bg-surface-container-low border border-outline-variant flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary mt-0.5">verified_user</span>
+<div class="text-body-sm font-body-sm text-on-surface-variant">
+<span class="font-semibold text-on-surface">Criterio de validez:</span> Tasa de error &lt; 1 %, máx. 3 descartes por configuración.
+                </div>
+</div>
+</div>
+<div class="space-y-3">
+<!-- Record 1 -->
+<div class="p-3 rounded-lg border border-outline-variant bg-surface-container-lowest space-y-1.5">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-lg font-label-lg text-on-surface">EXP-2025-021 · Corrida #3</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-label-sm">DESCARTADA</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Tasa de error 1.4 % en PostgreSQL JSONB durante pico de concurrencia.</p>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">10/05/2025 16:18</div>
+</div>
+<!-- Record 2 -->
+<div class="p-3 rounded-lg border border-outline-variant bg-surface-container-lowest space-y-1.5">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-lg font-label-lg text-on-surface">EXP-2025-020 · Corrida #1</span>
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container text-label-sm font-label-sm">FALLIDA</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Timeout de conexión al contenedor MongoDB tras 30s de espera.</p>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">09/05/2025 09:32</div>
+</div>
+<!-- Record 3 -->
+<div class="p-3 rounded-lg border border-outline-variant bg-surface-container-lowest space-y-1.5">
+<div class="flex items-center justify-between gap-2">
+<span class="text-label-lg font-label-lg text-on-surface">EXP-2025-018 · Corrida #4</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-label-sm">DESCARTADA</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Desviación térmica de CPU detectada; corrida invalidada automáticamente.</p>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">07/05/2025 15:04</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+<script>
+    const metricData = {
+      throughput: {
+        subtitle: "Métrica actual: Throughput (eventos/s) — Mayor valor indica mejor rendimiento",
+        yLabels: ["6,000", "4,500", "3,000", "1,500"],
+        max: 6000,
+        pg: { ingesta: 4820, consulta: 3940, mixto: 4150 },
+        mg: { ingesta: 5190, consulta: 3410, mixto: 4280 },
+        format: (v) => v.toLocaleString('en-US')
+      },
+      p50: {
+        subtitle: "Métrica actual: Latencia p50 (ms) — Menor valor indica mejor rendimiento",
+        yLabels: ["20", "15", "10", "5"],
+        max: 20,
+        pg: { ingesta: 8.2, consulta: 11.4, mixto: 9.8 },
+        mg: { ingesta: 6.9, consulta: 13.1, mixto: 9.2 },
+        format: (v) => v.toFixed(1)
+      },
+      p95: {
+        subtitle: "Métrica actual: Latencia p95 (ms) — Menor valor indica mejor rendimiento",
+        yLabels: ["40", "30", "20", "10"],
+        max: 40,
+        pg: { ingesta: 18.4, consulta: 24.6, mixto: 21.0 },
+        mg: { ingesta: 15.2, consulta: 28.9, mixto: 19.8 },
+        format: (v) => v.toFixed(1)
+      },
+      p99: {
+        subtitle: "Métrica actual: Latencia p99 (ms) — Menor valor indica mejor rendimiento",
+        yLabels: ["80", "60", "40", "20"],
+        max: 80,
+        pg: { ingesta: 34.0, consulta: 48.2, mixto: 41.5 },
+        mg: { ingesta: 29.5, consulta: 56.4, mixto: 38.9 },
+        format: (v) => v.toFixed(1)
+      },
+      cpu: {
+        subtitle: "Métrica actual: Uso de CPU (%) — Sobre 4 vCPU asignados",
+        yLabels: ["100%", "75%", "50%", "25%"],
+        max: 100,
+        pg: { ingesta: 78, consulta: 64, mixto: 72 },
+        mg: { ingesta: 71, consulta: 69, mixto: 74 },
+        format: (v) => v + "%"
+      },
+      ram: {
+        subtitle: "Métrica actual: Uso de RAM (GB) — Sobre 8 GB asignados",
+        yLabels: ["8.0", "6.0", "4.0", "2.0"],
+        max: 8,
+        pg: { ingesta: 4.8, consulta: 5.2, mixto: 5.0 },
+        mg: { ingesta: 5.6, consulta: 5.9, mixto: 5.8 },
+        format: (v) => v.toFixed(1)
+      },
+      io: {
+        subtitle: "Métrica actual: E/S de disco (MB/s)",
+        yLabels: ["200", "150", "100", "50"],
+        max: 200,
+        pg: { ingesta: 145, consulta: 62, mixto: 112 },
+        mg: { ingesta: 162, consulta: 54, mixto: 118 },
+        format: (v) => v
+      },
+      storage: {
+        subtitle: "Métrica actual: Almacenamiento en disco (GB)",
+        yLabels: ["16", "12", "8", "4"],
+        max: 16,
+        pg: { ingesta: 11.4, consulta: 11.4, mixto: 11.8 },
+        mg: { ingesta: 9.8, consulta: 9.8, mixto: 10.1 },
+        format: (v) => v.toFixed(1)
+      }
+    };
+
+    document.getElementById('metric-select').addEventListener('change', (e) => {
+      const data = metricData[e.target.value];
+      if (!data) return;
+
+      document.getElementById('chart-subtitle').textContent = data.subtitle;
+      document.getElementById('y-max').textContent = data.yLabels[0];
+      document.getElementById('y-75').textContent = data.yLabels[1];
+      document.getElementById('y-50').textContent = data.yLabels[2];
+      document.getElementById('y-25').textContent = data.yLabels[3];
+
+      ['ingesta', 'consulta', 'mixto'].forEach((sc) => {
+        const pgVal = data.pg[sc];
+        const mgVal = data.mg[sc];
+        document.querySelector(`[data-val="pg-${sc}"]`).textContent = data.format(pgVal);
+        document.querySelector(`[data-val="mg-${sc}"]`).textContent = data.format(mgVal);
+        document.querySelector(`[data-bar="pg-${sc}"]`).style.height = Math.min(100, (pgVal / data.max) * 100) + '%';
+        document.querySelector(`[data-bar="mg-${sc}"]`).style.height = Math.min(100, (mgVal / data.max) * 100) + '%';
+      });
+    });
+  </script>
+<script src="app.js"></script>
+</body></html>

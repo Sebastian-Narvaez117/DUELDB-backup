@@ -2,39 +2,56 @@
 
 ## Why
 
-DuelDB no tiene aún esqueleto ejecutable ni contrato de configuración: no hay CLI, no hay validación declarativa, y los umbrales del diseño experimental (repeticiones, error, descartes, warm-up, límites) no tienen dónde declararse como parámetros sin riesgo de volverse constantes. Sin una base sólida y validada, los cambios siguientes (almacén, entorno, datos, medición) no tienen dónde apoyarse ni una forma reproducible de definir el experimento. Es el primer ítem del orden MVP (`esqueleto-cli-config`).
+La Evaluación Sumativa 2 exige dos funcionalidades implementadas y evidencia de generación automática de código. El repo aún no tiene paquete ejecutable. Este change cubre **Feature A `esqueleto-cli-config`**, con CRUD básico completo; **Feature B `ejecucion-con-validacion`** queda como change separado.
 
 ## What Changes
 
-- Nuevo esqueleto Python (`src/dueldb`, `pyproject.toml`, `tests/`; dependencias `==`; `click`; `PyYAML` `safe_load`; `pydantic` v2 estricto; `pytest`; ADR-007/008) con **CLI `dueldb validate <experimento.yaml>`**.
-- `dueldb validate` **define+valida** experimento **YAML**: escenarios (tipo INGESTA/CONSULTA/MIXTO + `clientesConcurrentes`, `mezcla`, `tamanioLote`), motores, `semilla`, `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`, `intervaloMuestreo`, `repeticiones`, `limites` (CPU/RAM/disco), `umbralError`, `maxDescartes`; sin constantes; error `campo+motivo`; sin coerción; `duracionWarmup`, `duracionMedicion`, `timeoutOperacion` **obligatorios sin default**; **defaults solo** `repeticiones=5`, `umbralError=1%`, `maxDescartes=3`, `intervaloMuestreo=1s`.
-- Validación de **estructura y rangos contra mínimos configurables** (D8 / CU-01): `repeticiones=5`, `escenarios=1`, `motores=2`, límites positivos; **mínimo permitido de repeticiones 5**; por defecto 5 (pendiente ADR-003). Errores indican **campo inválido + motivo** (RNF04); flujo alternativo 2a; se re-leen mínimos de la configuración.
-- Se **registra el experimento** y se muestra el **plan de pruebas** motor × escenario × repetición (CU-01 pasos 3-4).
-- **Sin BREAKING** (proyecto nuevo).
+- Esqueleto de un solo paquete `dueldb`, estructura por responsabilidad, `tests/`, ejemplos y CLI.
+- Modelo de dominio en YAML + generador Jinja2 para entidades `pydantic` estrictas, esquema SQLite y repositorios CRUD de `Experimento` y `Prueba`.
+- Validación sin coerción, `campo + motivo`, campos obligatorios, `tipo`, `mínimos`, `umbrales`, `rango`, valores no inventados; rechazar, permitir corregir, no registrar si inválido.
+- `dueldb validate <experimento.yaml>`.
+- `dueldb experiment create`, `list`, `show`, `update`, `delete`.
+- `Escenario`: solo `nombre`, `tipo`, `clientesConcurrentes`; `tipo` en INGESTA/CONSULTA/MIXTO.
+- `tipo` usa `Literal["INGESTA","CONSULTA","MIXTO"]`.
+- Duraciones en segundos numéricos. `umbralError` fracción 0-1; `umbralError=0.01` equivale a 1 %. `cpu` en núcleos. `ramBytes`, `discoBytes` enteros en bytes.
+- `Experimento`, `Prueba`, `Escenario`, `LimitesRecursos`, `MotorBD`, `motores`, `escenarios`, `semilla`, `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`, `intervaloMuestreo`, `repeticiones`, `limites`, `umbralError`, `maxDescartes`, `mínimos`, `umbrales`, `repeticiones=5`, `motores=2`, `escenarios=1`, `mínimo permitido repeticiones=5`, `límites positivos`.
+- **RN09:** experimento con pruebas ejecutadas no se puede modificar ni eliminar. Cualquier `Prueba` persistida vinculada bloquea `update` y `delete`; sin pruebas sí son válidos. `update` revalida. No se modifica/elimina ningún campo si no se cumple RN09.
 
-**Cubre:** **CU-01, RF01, RNF04.** (CU-01/RF01 enlazan RN03/RN04/RN05; se **modelan y validan** sus parámetros, no se ejecutan.)
+## Feature B reservada
 
-**Fuera de alcance:** provisioning Docker y RN01/RNF02 (#3), dataset semilla + hash RN03 (#4), ejecución de warm-up RN04 (#6), repetición y validación RN05/RN06 (#6/#9), métricas RN07 (#7), registro persistente RN08 (#2), adaptadores PostgreSQL/MongoDB, estadística, reportes; **no se escribe código en este artefacto**; no se modifica `docs/propuesta.md` ni ADRs.
+`ejecucion-con-validacion`: motor simulado + Orquestador + proceso de negocio condicional. **RN05:** `motores × escenarios × repeticiones`, repeticiones válidas, mínimo permitido 5, `mínimos`, `umbrales`. **RN06:** prueba válida si `error < umbralError` y no hubo fallos de entorno; si no, descartar + repetir; tras `maxDescartes`, detener. `Prueba` ejecutada activa RN09. No se implementa en Feature A.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `configuracion-experimento`: definir, validar y planificar un experimento reproducible (CU-01/RF01/RNF04); nombre **propuesto, pendiente de tu confirmación** (ver Preguntas abiertas).
+- `configuracion-experimento`: definir, validar, registrar y administrar `Experimento`; repositorio `Prueba`; RN09; CRUD CLI.
 
 ### Modified Capabilities
 
-- (vacío: `openspec/specs` está vacío; no hay requisitos existentes que cambien.)
+- Ninguna en `openspec/specs/`.
 
 ## Impact
 
-- Nuevo `src/dueldb` + `pyproject.toml` + `cli.py`; `tests/`; `experiments/` YAML; no toca `docs/propuesta.md` ni `docs/decisiones/`; sin credenciales hardcodeadas (RNF08); no requiere PostgreSQL, MongoDB ni Docker para validar configuración.
+Cambios permitidos: `openspec/`, `AGENTS.md`. No código, no commit. No se edita `docs/propuesta.md`, `docs/decisiones/`, `src/`, `tests/` ni otros archivos. Fuera de alcance: ejecución real PostgreSQL/MongoDB, métricas, estadística, reportes, persistencia RN08, Feature B y resto de roadmap. Feature B no se confunde con `orquestador-repeticion-validacion`. Conflictos con artifacts externos no se resuelven silenciosamente.
+
+## Supuestos para aprobar de una vez
+
+| Supuesto | Valor o implicación propuesta |
+|---|---|
+| Features | A `esqueleto-cli-config` + B `ejecucion-con-validacion`; resto hoja de ruta. |
+| `Prueba` ejecutada | `Prueba` persistida/vinculada bloquea cambios y borrado. |
+| Campos `Prueba` | `id`, `experimentoId`, `numRepeticion`, `fechaInicio`, `fechaFin`, `estado`, `parametros`. |
+| `create` | `dueldb experiment create <experimento.yaml>`; repo asigna `id`. |
+| `update` | `dueldb experiment update <id> <experimento.yaml>`; reemplazo completo, no patch. |
+| `show` / `delete` | `dueldb experiment show <id>` / `dueldb experiment delete <id>`. |
+| `list` | Orden estable por `id`. |
+| `Experimento` id | `id`, nombre, `descripcion`, resto declarado; `id` inmutable. |
+| `repeticiones` | `repeticiones=5`, valor por defecto 5 si aplica; no bajar del mínimo permitido. |
+| `intervaloMuestreo` | `intervaloMuestreo=1`, 1 segundo, si aplica. |
+| `umbralError` | `umbralError=0.01`, 1 %, si aplica. |
+| `maxDescartes` | `maxDescartes=3`, si aplica. |
 
 ## Preguntas abiertas
 
-1. **Nombre `<capability-path>`**: ¿confirmas `configuracion-experimento`, o prefieres otro nombre durable (p. ej. `experimento`)? No se crea `specs/<capability-path>/spec.md` sin tu OK.
-2. **Convención**: `AGENTS.md` pide `specs/NNN-nombre/` + `/spec /plan /implement /verify`, pero OpenSpec usa `openspec/changes/<name>` + `openspec/specs/<capability>` + skills `openspec-*`, y `specs/` está vacío. ¿Manda OpenSpec? ¿Qué hacer con `.opencode/command/*.md` borrados sin commit y con `AGENTS.md`?
-3. **CLI RESUELTO:** comando **`dueldb`**, subcomando **`dueldb validate <experimento.yaml>`**, framework **`click`** versiones `==`, **ADR-007**; validación **`pydantic` v2 estricto + ADR-008**; `PyYAML` `safe_load`.
-4. **`openspec/config.yaml`**: aviso `Guidance for operation 'apply' must be an array of strings, ignoring this operation's guidance` pese a `operations.apply.guidance` lista de strings. ¿Corregir config en change aparte? No se toca en silencio.
-5. **Repeticiones**: pendiente de tu decisión con el director, **default 5→10** (ADR-003). Mínimo permitido 5 (D8); no se resuelve aquí.
-6. **Detalle de escenario/capa specs**: `mezcla`, `tamanioLote`, query set, evento sintético, etc. se cierran en specs de changes #4/#5/#8 (ADR-005); no se resuelven aquí.
+No se abren preguntas sobre decisiones confirmadas. Solicita aprobación de la tabla anterior; inconsistencias previas se tratan como conflictos externos pendientes de reconciliación fuera de este change.

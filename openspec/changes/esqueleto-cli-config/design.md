@@ -2,60 +2,33 @@
 
 ## Context
 
-Ver `proposal.md` (Why). Estado actual: repo sin `pyproject.toml`; `src/dueldb/` vacío; `test/` vacío a eliminar; `tests/` por crear; `AGENTS.md` §estructura dice `tests/`; sin CLI; sin `experiments/`. **Confirmado:** **`click`** versiones `==` + **ADR-007**; comando **`dueldb validate`** (subcomando `validate`, arg `<experimento.yaml>`); **`pydantic` v2 modo estricto sin coerción + ADR-008**; errores **campo + motivo** (`loc` + `msg`); **`PyYAML` + `yaml.safe_load`** + `PyYAML==`; **`tests/`**. Versiones exactas `==`; Context7 + PyPI + entorno verificados; no inventar números. Entorno Python 3.12+; verificado harness `click` + `PyYAML`; `pydantic` pendiente install en proyecto. Restricciones: RNF04, RNF05, RNF08, RN01/RNF02, RN03/RNF01, RN05 (mínimo 5 repeticiones, default 5, configurable; no constantes; pendiente ADR-003 5→10), RN04/RN06, no inventar requisitos, español. Specs en `specs/configuracion-experimento/spec.md`. Solo **diseño**; sin implementar.
+Repo sin ejecutable; un paquete `src/dueldb`. Feature A es CRUD verificable sin motores externos. Feature B separada usará `Prueba` ejecutadas. Fuentes: `docs/propuesta.md`, `docs/decisiones/`, `openspec/`. Conflictos con artifacts externos se reportan; aquí se aplica la decisión confirmada sin editar `docs/propuesta.md` ni ADRs.
 
 ## Goals / Non-Goals
 
-**Goals:** esqueleto Python (`src/dueldb`, `pyproject.toml`, `tests/`, `pytest`); **CLI `dueldb validate`**; **definir+validar** experimento YAML; **mínimos configurables** no constantes; **error con campo + motivo**; **registrar** experimento; **plan** motor×escenario×repetición; no acoplar a motores; no secretos; sin inventar requisitos.
-
-**Non-Goals:** provisioning Docker/RN01/RN02 (`gestor-entorno`); almacén persistente/RN08 (`almacen-resultados`); dataset semilla+hash (`generador-datos`); ejecución warm-up/repetición/RN04/RN05/RN06 (`orquestador-...`); métricas RN07; estadística ADR-003; reportes; adaptadores PG/Mongo; `mezcla`/query-set/evento detalle (changes 4/5/8); no implementar ahora; no decidir pendientes (capability-path, ADR-003, etc.).
+**Goals:** esqueleto; modelo YAML + Jinja2; `Experimento`, `Prueba`, `Escenario`, `LimitesRecursos`, `MotorBD`; `Experimento` CRUD; `Prueba` repo; validación estricta; `dueldb validate`; `dueldb experiment create/list/show/update/delete`; RN09; tests; Feature B roadmap. **Non-Goals:** PostgreSQL/MongoDB, ejecución real, Feature B implementada, métricas, resultados RN08, resto tesis, reestructura multi-paquete.
 
 ## Decisions
 
-**D1 Estructura.** `src/dueldb`, `pyproject.toml`, `pytest`, paquete único, CLI separada; reusar `src/dueldb/` ya creado; `experiments/` para YAML; `tests/`; eliminar `test/` vacío; `AGENTS.md` verificado `tests/`; no tocar `docs/`. *Por qué:* RNF04, RNF05, AGENTS stack/layout. *Alt:* layout plano; no.
-
-**D2 CLI framework.** **`click`** (versión **`==`** fijada + lockfile); punto de entrada **`dueldb`**; subcomando **`dueldb validate <experimento.yaml>`**. **ADR-007** (no se escribe aquí; tarea 1.1). *Por qué:* RNF04; no reimplementar; menos código. *Alt descartadas:* `argparse`; `Typer`. 
-
-**D3 YAML.** `PyYAML` **`yaml.safe_load` siempre**; `PyYAML` versión **`==`**; YAML declarativo; no YAML tags; sin `eval`. *Por qué:* RNF04; seguridad. *Alt:* `ruamel.yaml`. 
-
-**D4 Validación de esquema.** **`pydantic` v2 modo estricto**; `ConfigDict(strict=True)`; `model_validate(..., strict=True)`; `Field(strict=True)`; **sin coerción de tipos**; **no inventar valores**; **agregar todos los errores**; `ValidationError` → `errors()`; **campo + motivo**; **ruta de campo** `loc` + **motivo** `msg` (+ `type`, `input`); `mínimos`, `tipo`, límites positivos, `semilla` entera, `motores≥min`, `escenarios≥min`, `repeticiones≥min`; **reglas cruzadas propias** sin coerción; no registrar si inválido; permitir corregir (CU-01 2a). **ADR-008** (no se escribe aquí; tarea 1.1). *Por qué:* RNF04; no inventar requisitos. *Alt descartadas:* `jsonschema`, validación manual. 
-
-**D5 Modelo de configuración.** `BaseModel` inmutable (`frozen=True`) construido **después** de validar; `semilla` entero conservada; `tipo` enum; `limites` numéricos; `mezcla` como map sin inventar claves aún. *Por qué:* reproducibilidad RN03/RNF01; no silencio. *Alt:* dict crudo. 
-
-**D6 Mínimos y umbrales.** Secciones `minimos` y `umbrales`; **sin constantes fijas**; **mínimos del sistema leídos de configuración** (D8); `repeticiones=5`, `escenarios=1`, `motores=2`, límites positivos; mínimo permitido `repeticiones=5`. **Defaults SOLO:** `repeticiones=5`, `umbralError=1%`, `maxDescartes=3`, `intervaloMuestreo=1s` (ADR-002). **Obligatorios sin default:** `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`; **se definirán en el change que los use**. `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`, `intervaloMuestreo`, `repeticiones`, `umbralError`, `maxDescartes`, `mínimos` con **sobreescritura** cuando hay valor. *Por qué:* RN04/RN05/RN06 + regla openspec + AGENTS. *Pendiente* ADR-003 default→10. 
-
-**D7 Plan de pruebas.** Producto cartesiano `motores × escenarios × repeticiones`, sin ejecutar, sin incluir descartadas; conteo M×E×R. *Por qué:* CU-01 p.4, RN05. *Alt:* orden aleatorizado — **no** decidir aquí (fairness ordering es `orquestador`, ver análisis no aplicado). 
-
-**D8 Desacople de motores.** No importar PG/Mongo aquí; `motores` lista; interfaz común reservada. *Por qué:* RNF05. 
-
-**D9 Sin credenciales.** No secretos en YAML/código; credenciales por **variables de entorno**; validación no requiere DB/Docker. *Por qué:* RNF08. 
-
-**D10 Sin decisiones silenciosas.** hueco/ambiguo → error explícito o **pregunta abierta**; no inventar requirement. *Por qué:* AGENTS. 
+1. **D1 Un solo paquete por responsabilidad.** `src/dueldb/` con `cli`, `configuracion`, `modelo`, `modelo_generado`, `almacen`, `orquestador`, `motores`, `generador_datos`, `recolector`, `analizador`, `reportes`, `gestor_entorno`, `generador_carga`. Feature A usa `cli`, `configuracion`, `modelo`, `modelo_generado`, `almacen`. `tests/` espeja `src/`. No `specs/NNN-nombre/`. Motivo RNF05. *Alt:* paquetes por feature, no.
+2. **D2 Generación automática.** `modelo/domain.yaml` + `modelo/plantillas/entidades.py.j2`, `schema.sql.j2`, `repositorio.py.j2`. Jinja2 renderiza `modelo_generado/entidades.py`, `almacen/schema.sql`, `almacen/repositorio.py`. Salida determinista; regenerar sin diff. Genera repos `Experimento`, `Prueba`. *Alt:* escribir clases/schema/repo a mano, no.
+3. **D3 `Escenario`.** `nombre`, `tipo`, `clientesConcurrentes`. `nombre` identifica escenario; `nombre`, `tipo`, `clientesConcurrentes` estrictos; no `id` nuevo. `tipo`: `Literal["INGESTA","CONSULTA","MIXTO"]`. *Motivo:* corrección confirmada. *Alt:* `Enum`, no; en `pydantic` strict rechaza raw string y no es apto para YAML textual; `Literal` acepta exactamente los tres valores.
+4. **D4 Validación.** `pydantic` v2 `BaseModel`, `frozen=True`, `ConfigDict(strict=True)`, `model_validate(..., strict=True)`, `Field(strict=True)`; `PyYAML` + `yaml.safe_load`; no `eval`, no coerción; no secretos; `ValidationError.errors()`; `loc` + `msg`; `campo + motivo`. `loc` renderiza `a.b.0`, `msg` no se oculta; agregar todos los errores; nested preserved. `mínimos`, `umbrales`, `repeticiones`, `motores`, `escenarios`, `limites`, rangos y `mínimo permitido repeticiones`; `motores`, `escenarios` cantidades; `limites.cpu`, `limites.ramBytes`, `limites.discoBytes`. `repeticiones=5`, `motores=2`, `escenarios=1`, `mínimo permitido repeticiones=5`, `motores==2`, `escenarios==1`, `repeticiones` mínimo; `mínimo permitido repeticiones`. Rechazar `repeticiones < min`, `motores < min`, `escenarios < min`, `limites <= 0`, campos ausentes, tipos/rangos. `mínimos`, `umbrales` configurables; no constantes; `mínimos` releídos; no valores inventados.
+5. **D5 Unidades.** `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`, `intervaloMuestreo`, `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`, `intervaloMuestreo`: número en segundos; rangos si hay valor; obligatoriedad/default sigue spec. `umbralError`: fracción `0-1`; `umbralError=0.01` = 1 %; no `umbralError=1%`. `cpu`: núcleos. `ramBytes`, `discoBytes`: enteros bytes. `ramBytes`, `discoBytes`, `semilla`, `repeticiones`, `clientesConcurrentes` sin coerción. `intervaloMuestreo=1`, `maxDescartes=3`, `repeticiones=5`, `umbralError=0.01`, `maxDescartes`, `mínimos`, `umbrales`, `umbralError`, `intervaloMuestreo`, `repeticiones`, `maxDescartes`. No se reescribe `docs/propuesta.md`; conflicto externo pendiente.
+6. **D6 SQLite + repo.** SQLite local; FK `ON DELETE RESTRICT`; tablas `experimentos`, `pruebas`. `experimentos.id INTEGER PK`; `experimentos.datos` JSON validado sin `id`. `pruebas.id INTEGER PK`; `pruebas.experimento_id`; `pruebas.datos`. `Prueba` vinculada por `experimentoId`. `id` `Experimento` asignado; no cambia. `Prueba`. `CREATE`, `READ`, `UPDATE`, `DELETE` para `Experimento`; repo CRUD `Experimento`/`Prueba`.
+7. **D7 RN09.** Condición `EXISTS prueba ejecutada vinculada`. Bloquea `update` y `delete`, no `create/list/show`. Si `EXISTS(pruebas.experimento_id = id)`, `campo + motivo`, no cambios. Si no `Prueba`, update full revalidado; delete permite borrar. `create` no relaciona `Prueba`. Checks + persistencia en transacción; triggers `BEFORE UPDATE` / `BEFORE DELETE` como defensa SQLite; app checks produce `campo + motivo`. Un `Prueba` persistido creado por Feature B activa. *Motivo:* RN09.
+8. **D8 CLI.** `click`; `dueldb`. `validate` + `experiment`. `create <experimento.yaml>`, `list`, `show <id>`, `update <id> <experimento.yaml>`, `delete <id>`. `create`/`update` usan `yaml.safe_load`. `update` replacement completo. `list` estable por `id`. Errores no registra/persiste; no traceback; `stderr`/`stdout` consistente; `id` inexistente/RN09/inválido no-cero; `list` no registra. Secretos/credenciales por env si alguna capa los necesita; no en YAML/código. `dueldb validate` no requiere DB/Docker.
+9. **D9 Orden.** `openspec/config.yaml`: A `esqueleto-cli-config`, B `ejecucion-con-validacion`; B motor simulado + Orquestador + RN05 + RN06. Resto `docs/propuesta` hoja de ruta; no renumerar IDs. `RN01-RN08` siguen; **RN09** nuevo confirmado.
 
 ## Risks / Trade-offs
 
-| Riesgo | Mitigación |
-|---|---|
-| Framework CLI o validación elegidos mal (**`click` + ADR-007**; **`pydantic` v2 + ADR-008**; descartados `argparse`,`Typer`,`jsonschema`,manual) | **ADR-007/008 confirmados**; pinnear versiones `==` + lockfile; tests; `tests/`; no decidir en silencio |
-| Umbral como constante oculta / default inventado | defaults SOLO `repeticiones=5`,`umbralError=1%`,`maxDescartes=3`,`intervaloMuestreo=1s`; `duracionWarmup`,`duracionMedicion`,`timeoutOperacion` obligatorios; `repeticiones=5`,`escenarios=1`,`motores=2`; mínimos de config; no coerción; **no** decidir ADR-003 (5→10) |
-| **Reproducibilidad**: `semilla` no registrada / no entera / aleatoriedad oculta | validar `semilla`; conservar; (persistencia completa RN08 en `almacen-resultados`; sin RNG aquí) |
-| **Equidad RN01/RNF02**: `limites` distintos por motor | validar mismo conjunto para ambos; **aplicar/verificar idéntico en `gestor-entorno`**; no prometer aquí |
-| **Equidad RN02**: diferencias no equiparables no documentadas | marcar/forward; no inventar equivalencia PG/Mongo aquí |
-| **Sesgo de medición**: este change no mide | no crear sesgo; `umbralError`, `maxDescartes`, `duracionWarmup`, `intervaloMuestreo`, warm-up discard RN04; **coordinated omission ADR-005** + medición en `recolector`/`orquestador`, no aquí |
-| `mezcla`, `tamanioLote`, `clientesConcurrentes`, `duracionMedicion` vs nº ops, shape `mezcla` no fijados | validar presencia/rango básica; **semántica diferida** (ADR-005; specs 5/8) sin inventar |
-| `tests/`, `src/dueldb`, `pyproject` | verificar `AGENTS.md`; eliminar `test/` vacío; crear `tests/`; `tests/` espeja `src`; no renombrar no vacío en silencio |
-| Dualidad OpenSpec vs `specs/NNN` + `.opencode/command` borrados + `openspec/config.yaml` warning | no tocar; surface; resolver aparte (proposal Q) |
-
-## ADRs relacionados
-
-- **ADR-007** [confirmado]: `click`, versión `==`, `dueldb`, `dueldb validate`; `argparse`/`Typer` descartados; **no escrito en este paso**; tarea `tasks.md` 1.1.
-- **ADR-008** [confirmado]: `pydantic` v2 estricto sin coerción; `ConfigDict(strict=True)`; `campo+motivo`; `loc`+`msg`; agregación; `jsonschema` + manual **descartados**; **no escrito en este paso**; tarea `tasks.md` 1.1.
-- (Pendiente externo: **ADR-003** default repeticiones 5→10 con el director.)
+- Conflictos con `docs/propuesta.md`/ADRs previos no editados → registrar conflicto; no resolver silenciosamente.
+- Schema `Escenario` reducido → features futuras piden extensión, no se incluye.
+- Unidades confirmadas `0-1`, segundos, bytes, núcleos → tests rechazan notación ambigua.
+- JSON dentro SQLite reduce normalización pero mantiene modelo simple; FK + app checks RN09.
+- Concurrencia → transacción; no se promete multi-usuario.
+- `Prueba` mínima propuesta → requiere aprobación en `proposal.md`.
 
 ## Migration Plan
 
-No aplica migración de datos ni ruptura (**sin BREAKING**, proyecto nuevo). Pasos de despliegue = crear `pyproject.toml`, `src/dueldb`, `tests/`, `experiments/`; eliminar `test/` vacío; no hay rollback de datos; revertir change = eliminar artefactos; no tocar `docs/propuesta.md`, ADR-001…006, `openspec/config.yaml`. Este artefacto solo planifica; implementación en `tasks` posterior tras aprobación.
-
-## Open Questions
-
-Responderlo **no cambia** specs ni tareas (si lo cambia, pedir antes): `<capability-path>` `configuracion-experimento` vs otro; pendientes no resueltos aquí (ADR-003 5→10; `mezcla` shape; `duracionMedicion` vs op-count ADR-005; `tamanioLote`/`clientesConcurrentes` rangos exactos; `umbralError`/`maxDescartes` naming; `mezcla` tipos; C4 `modo` **no** incluido); no decidir por defecto. **Resueltos por usuario:** CLI `dueldb validate` + `click` + **ADR-007**; `pydantic` v2 estricto + **ADR-008**; `tests/`; `duracionWarmup`, `duracionMedicion`, `timeoutOperacion` obligatorios sin default; `intervaloMuestreo=1s`.
+No migración. Implementación posterior empieza por tests en validación/CRUD; regenera modelo; `pytest`; `openspec validate esqueleto-cli-config --strict`. No commit.

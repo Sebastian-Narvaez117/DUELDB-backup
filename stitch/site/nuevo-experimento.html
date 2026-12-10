@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nuevo experimento - DuelDB</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#614000",
+            "surface-container-high": "#e2e7ff",
+            "secondary": "#026e00",
+            "surface-container-highest": "#dae2fd",
+            "tertiary-fixed-dim": "#f2be6d",
+            "secondary-fixed-dim": "#76dd62",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#027500",
+            "surface-container-low": "#f2f3ff",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#ffddb0",
+            "inverse-on-surface": "#eef0ff",
+            "on-surface-variant": "#41474e",
+            "on-background": "#131b2e",
+            "on-surface": "#131b2e",
+            "primary": "#134f77",
+            "surface-bright": "#faf8ff",
+            "on-primary": "#ffffff",
+            "background": "#faf8ff",
+            "surface-container": "#eaedff",
+            "on-primary-container": "#c9e3ff",
+            "on-error-container": "#93000a",
+            "secondary-container": "#91fb7b",
+            "secondary-fixed": "#91fb7b",
+            "surface-tint": "#2e628c",
+            "tertiary-container": "#835b13",
+            "surface-dim": "#d2d9f4",
+            "surface-variant": "#dae2fd",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#664400",
+            "error-container": "#ffdad6",
+            "primary-container": "#336791",
+            "surface": "#faf8ff",
+            "on-tertiary-fixed": "#281800",
+            "on-primary-fixed-variant": "#0b4a73",
+            "on-primary-fixed": "#001d32",
+            "on-tertiary-container": "#ffdaa6",
+            "outline": "#72787f",
+            "on-secondary": "#ffffff",
+            "primary-fixed-dim": "#9acbfb",
+            "outline-variant": "#c1c7cf",
+            "primary-fixed": "#cde5ff",
+            "on-secondary-fixed-variant": "#015300",
+            "inverse-primary": "#9acbfb",
+            "inverse-surface": "#283044",
+            "on-secondary-fixed": "#002200",
+            "on-error": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<link href="prototype.css" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen w-full">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 z-30 flex flex-col justify-between h-screen w-64 px-4 py-6 border-r border-outline-variant dark:border-outline bg-surface-container-low dark:bg-inverse-surface">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-on-primary">
+<span class="material-symbols-outlined text-title-lg" data-icon="database">database</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary dark:text-inverse-primary leading-none tracking-tight">DuelDB</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Benchmarking Académico</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Navegación principal" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 py-2.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="index.html">
+<span class="material-symbols-outlined text-title-lg" data-icon="home">home</span>
+<span>Inicio</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary pl-3 bg-surface-container/60 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="nuevo-experimento.html">
+<span class="material-symbols-outlined text-title-lg" data-icon="add_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+<span>Nuevo experimento</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="ejecucion.html">
+<span class="material-symbols-outlined text-title-lg" data-icon="play_circle">play_circle</span>
+<span>Ejecución en curso</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="resultados.html">
+<span class="material-symbols-outlined text-title-lg" data-icon="bar_chart">bar_chart</span>
+<span>Resultados</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="historicos.html">
+<span class="material-symbols-outlined text-title-lg" data-icon="history">history</span>
+<span>Históricos</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="configuracion.html">
+<span class="material-symbols-outlined text-title-lg" data-icon="settings">settings</span>
+<span>Configuración</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="flex flex-col gap-2 pt-4 border-t border-outline-variant">
+<div class="flex items-center gap-2.5 px-3 py-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-body-md" data-icon="tag">tag</span>
+<span class="tabular-nums">v2.4.0</span>
+</div>
+<div class="flex items-center gap-2.5 px-3 py-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-body-md" data-icon="dns">dns</span>
+<span class="flex items-center gap-2">
+<span class="h-2 w-2 rounded-full bg-secondary inline-block"></span>
+<span>Docker Engine: Conectado</span>
+</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col pl-64 min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 flex justify-between items-center w-full h-16 px-6 border-b border-outline-variant dark:border-outline bg-surface dark:bg-inverse-surface">
+<!-- Left: Search Bar -->
+<div class="flex items-center w-full max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-title-lg pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-150" placeholder="Buscar experimentos por nombre, semilla o escenario..." type="text"/>
+</div>
+</div>
+<!-- Right: Notifications & Researcher Profile -->
+<div class="flex items-center gap-4">
+<button aria-label="Notificaciones" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-title-lg" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-3">
+<img alt="Avatar del investigador" class="h-8 w-8 rounded-full object-cover border border-outline-variant" data-alt="Retrato profesional de estudio de un investigador académico masculino de mediana edad con gafas finas y camisa formal clara, iluminado con luz blanca suave y limpia en un entorno minimalista de laboratorio universitario, coherente con la estética corporativa moderna en modo claro de DuelDB." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDifZrv_93WjFlFjiB7BMUiVti7gBZPQkoLovbSwGTD-6pEGBsXALu7tWwG8vfXc1crylFQUvQQTZFuZBrUjPAicDpzVqSI828mVUxWXaCvrOpglCw87UFyds-mTMD56vIFaXj9zp87P4vOxrvuojRHPChEjFVId4rXlOIV18IhjWYkMemIRbBEmhAOs-fgkZYRsyLl_mdJhpu9hBuq_GaJALOBYA1E8rcZjwaMBrdvMtiNgCNCTk6Hh8cEjyEUWw"/>
+<div class="hidden sm:flex flex-col text-right">
+<span class="font-label-lg text-label-lg text-on-surface leading-tight">Dr. Carlos Mendoza — Investigador</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-6 py-6 flex flex-col gap-6">
+<!-- Page Header -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-outline-variant">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline-md text-headline-md text-on-surface">Nuevo experimento</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Define el diseño experimental; el sistema valida campo por campo (RNF04)</p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-body-lg" data-icon="upload_file">upload_file</span>
+<span>Importar YAML</span>
+</button>
+<button class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-body-lg" data-icon="code">code</span>
+<span>Ver YAML generado</span>
+</button>
+<button class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-body-lg" data-icon="fact_check">fact_check</span>
+<span>Validar</span>
+</button>
+<button class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-on-surface text-surface-container-lowest font-label-lg text-label-lg hover:bg-primary transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-body-lg" data-icon="rocket_launch">rocket_launch</span>
+<span>Crear experimento</span>
+</button>
+</div>
+</div>
+<!-- Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column (~60% -> 7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<!-- Sección 1: Datos generales -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">1. Datos generales</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Campos obligatorios marcados con *</span>
+</div>
+<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="exp-name">Nombre del experimento *</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="exp-name" type="text" required value="EXP-2025-025_Benchmark_Mixto (demo)"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="exp-desc">Descripción</label>
+<textarea class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="exp-desc" rows="2">Evaluación comparativa de latencia p95 y throughput bajo carga mixta 70/30 entre PostgreSQL JSONB y MongoDB con recursos idénticos (demo)</textarea>
+</div>
+<div class="flex flex-col gap-2">
+<span class="font-label-lg text-label-lg text-on-surface">Plantillas preset (ADR-005)</span>
+<div class="flex flex-wrap items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+                      INGESTA
+                    </button>
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+                      CONSULTA
+                    </button>
+<button class="px-3 py-1.5 rounded-lg border border-primary bg-primary text-on-primary font-label-md text-label-md" type="button">
+                      MIXTO
+                    </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Sección 2: Motores (mínimo 2) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">2. Motores (mínimo 2)</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-body-sm" data-icon="balance">balance</span>
+                  Recursos idénticos por motor (RN01)
+                </span>
+</div>
+<!-- Engine Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- PostgreSQL JSONB -->
+<div class="p-4 rounded-xl border border-primary/40 bg-surface-container-low/40 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm">
+                      PostgreSQL JSONB
+                    </span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Pinneada</span>
+</div>
+<div class="font-body-md text-body-md text-on-surface font-medium tabular-nums">Versión 16.2 · Pinneada</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono truncate">digest: sha256:8f3a91c2...</div>
+</div>
+<!-- MongoDB -->
+<div class="p-4 rounded-xl border border-secondary/40 bg-secondary-container/15 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-secondary text-on-secondary font-label-sm text-label-sm">
+                      MongoDB
+                    </span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Pinneada</span>
+</div>
+<div class="font-body-md text-body-md text-on-surface font-medium tabular-nums">Versión 7.0.8 · Pinneada</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono truncate">digest: sha256:4c19d7e0...</div>
+</div>
+</div>
+<!-- Resource Limits -->
+<div class="flex flex-col gap-3 pt-2 border-t border-outline-variant">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<h3 class="font-title-sm text-title-sm text-on-surface">Límites de recursos por motor (idénticos RN01/RNF02)</h3>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+                    Los mismos límites se aplican a ambos motores
+                  </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="cpu-limit">CPU (vCPU)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="cpu-limit" type="number" value="4"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Debe ser positivo</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="ram-limit">RAM (GB)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="ram-limit" type="number" value="8"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Debe ser positivo</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="disk-limit">Disco (GB)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="disk-limit" type="number" value="50"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Debe ser positivo</span>
+</div>
+</div>
+</div>
+<!-- Help Note RN02 -->
+<div class="flex items-start gap-2.5 p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<span class="material-symbols-outlined text-title-lg text-primary shrink-0" data-icon="info">info</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="text-on-surface font-medium">Nota de ayuda (RN02):</strong> durabilidad equivalente, índices equivalentes, mapeo por query y diferencias no equiparables documentadas.
+                </p>
+</div>
+</section>
+<!-- Sección 3: Dataset -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">3. Dataset</h2>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="ds-seed">Semilla</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="ds-seed" type="number" value="42"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="ds-events">numEventos</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="ds-events" type="number" value="100000"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="ds-size">Tamaño (KB)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="ds-size" type="number" value="512"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="ds-shape">Forma</label>
+<select class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="ds-shape">
+<option selected="">Anidado</option>
+<option>Plano</option>
+</select>
+</div>
+</div>
+<!-- JSON Preview -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-md text-label-md text-on-surface">Vista previa de evento sintético (JSON) (demo)</span>
+<pre class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant font-mono text-body-sm text-on-surface overflow-x-auto leading-relaxed"><code>{
+  "eventId": "evt_00042_9a81f",
+  "timestamp": "2025-02-18T14:22:05.112Z",
+  "tenant": { "id": "org_14", "tier": "academic" },
+  "metrics": { "cpuPct": 41.8, "memMb": 2048, "ioWaitMs": 1.4 },
+  "tags": ["benchmark", "jsonb", "bson"]
+}</code></pre>
+</div>
+<!-- Info Chip -->
+<div class="flex items-start gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-body-lg text-primary shrink-0" data-icon="fingerprint">fingerprint</span>
+<span>Mismo volumen y forma para ambos motores (RN03); mismo hash con misma configuración+semilla (RNF01); dataset hash: <span class="font-mono text-on-surface">sha256:e3b0c442... (demo)</span></span>
+</div>
+</section>
+<!-- Sección 4: Escenarios -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">4. Escenarios (mínimo 1; MVP 2-3)</h2>
+<button class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-body-md" data-icon="add">add</span>
+<span>Añadir escenario</span>
+</button>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Escenario #1 -->
+<div class="p-4 rounded-xl border border-outline-variant bg-surface-container-low/30 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Escenario #1</span>
+<button class="inline-flex items-center gap-1 text-error font-label-md text-label-md hover:underline" type="button">
+<span class="material-symbols-outlined text-body-md" data-icon="delete">delete</span>
+<span>Quitar</span>
+</button>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+<div class="flex flex-col gap-1 col-span-2 sm:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Nombre</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface" type="text" value="INGESTA_BURST"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Tipo</label>
+<select class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface">
+<option selected="">INGESTA</option>
+<option>CONSULTA</option>
+<option>MIXTO</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">clientesConcurrentes</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface tabular-nums" type="number" value="32"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">tamanioLote</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface tabular-nums" type="number" value="100"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Mezcla</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-low border border-outline-variant font-body-sm text-body-sm text-on-surface-variant" disabled="" type="text" value="N/A"/>
+</div>
+</div>
+</div>
+<!-- Escenario #2 -->
+<div class="p-4 rounded-xl border border-outline-variant bg-surface-container-low/30 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Escenario #2</span>
+<button class="inline-flex items-center gap-1 text-error font-label-md text-label-md hover:underline" type="button">
+<span class="material-symbols-outlined text-body-md" data-icon="delete">delete</span>
+<span>Quitar</span>
+</button>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+<div class="flex flex-col gap-1 col-span-2 sm:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Nombre</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface" type="text" value="MIXTO_70_30"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Tipo</label>
+<select class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface">
+<option>INGESTA</option>
+<option>CONSULTA</option>
+<option selected="">MIXTO</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">clientesConcurrentes</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface tabular-nums" type="number" value="32"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">tamanioLote</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface tabular-nums" type="number" value="100"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Mezcla</label>
+<input class="h-8 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface" type="text" value="70% lectura / 30% escritura"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Help Note ADR-005 -->
+<div class="flex items-start gap-2.5 p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<span class="material-symbols-outlined text-title-lg text-primary shrink-0" data-icon="info">info</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="text-on-surface font-medium">Nota de ayuda (ADR-005):</strong> Carga closed-loop; N clientes envían la siguiente operación al recibir respuesta; limitación coordinated omission; se reporta achieved rate + latencia.
+                </p>
+</div>
+</section>
+<!-- Sección 5: Diseño experimental -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-5">
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">5. Diseño experimental</h2>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="warmup">duracionWarmup (s)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="warmup" type="number" value="30"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Warm-up y métricas descartadas RN04</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-error" for="reps">repeticiones (mín. 5)</label>
+<input class="h-9 px-3 rounded-lg bg-error-container/20 border-2 border-error font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-error focus:ring-1 focus:ring-error" id="reps" type="number" value="5" min="5" required min="5" required/>
+<span class="font-body-sm text-body-sm text-error font-medium">El mínimo permitido es 5 (RN05).</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="measure">duracionMedicion (s)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="measure" type="number" value="120"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="timeout">timeoutOperacion (ms)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="timeout" type="number" value="5000"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="sampling">intervaloMuestreo (s)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="sampling" type="number" value="1"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Muestras CPU/RAM/E-S RF08</span>
+</div>
+</div>
+<!-- Subsección Umbrales -->
+<div class="flex flex-col gap-3 pt-3 border-t border-outline-variant">
+<h3 class="font-title-sm text-title-sm text-on-surface">Umbrales por experimento (nunca constantes fijas)</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="err-rate">tasaErrorMaxima (%)</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="err-rate" type="number" value="1"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Prueba válida si error &lt; 1 % y sin fallos de entorno RN06</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface" for="max-discards">maxDescartes</label>
+<input class="h-9 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="max-discards" type="number" value="3"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tras 3 descartes se detiene</span>
+</div>
+</div>
+</div>
+<!-- Bottom Note RN05 -->
+<div class="flex items-start gap-2.5 p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<span class="material-symbols-outlined text-title-lg text-primary shrink-0" data-icon="functions">functions</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="text-on-surface font-medium">Nota inferior (RN05):</strong> Cada combinación motor × escenario se repite ≥ repeticiones; por métrica: media, mediana, desviación muestral, IC95 (t de Student), mínimo, máximo, n.
+                </p>
+</div>
+</section>
+</div>
+<!-- Right Column (~40% -> 5 cols, sticky) -->
+<div class="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-6">
+<!-- Tarjeta Plan de pruebas -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">Plan de pruebas</h2>
+<span class="px-2.5 py-0.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+                  Resumen de validez
+                </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium tabular-nums">
+                Total: 20 pruebas (demo); 10 por motor; 10 por escenario
+              </p>
+<!-- Dense Table -->
+<div class="overflow-x-auto border border-outline-variant rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-outline-variant">
+<tr>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">MOTOR</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">ESCENARIO</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant tabular-nums">REPETICIÓN</th>
+<th class="py-2 px-3 font-label-sm text-label-sm text-on-surface-variant">ESTADO</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm">
+<tr class="h-10 hover:bg-surface-container-low/50">
+<td class="px-3 font-medium text-primary">PG</td>
+<td class="px-3 text-on-surface">INGESTA_BURST</td>
+<td class="px-3 text-on-surface tabular-nums">k=1</td>
+<td class="px-3"><span class="px-2 py-0.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Pendiente</span></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low/50">
+<td class="px-3 font-medium text-primary">PG</td>
+<td class="px-3 text-on-surface">INGESTA_BURST</td>
+<td class="px-3 text-on-surface tabular-nums">k=2..5</td>
+<td class="px-3"><span class="px-2 py-0.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Pendiente</span></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low/50">
+<td class="px-3 font-medium text-primary">PG</td>
+<td class="px-3 text-on-surface">MIXTO_70_30</td>
+<td class="px-3 text-on-surface tabular-nums">k=1..5</td>
+<td class="px-3"><span class="px-2 py-0.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Pendiente</span></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low/50">
+<td class="px-3 font-medium text-secondary">MG</td>
+<td class="px-3 text-on-surface">INGESTA_BURST</td>
+<td class="px-3 text-on-surface tabular-nums">k=1..5</td>
+<td class="px-3"><span class="px-2 py-0.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Pendiente</span></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low/50">
+<td class="px-3 font-medium text-secondary">MG</td>
+<td class="px-3 text-on-surface">MIXTO_70_30</td>
+<td class="px-3 text-on-surface tabular-nums">k=1..5</td>
+<td class="px-3"><span class="px-2 py-0.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Pendiente</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Tarjeta Reproducibilidad (RN08) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<h2 class="font-title-lg text-title-lg text-on-surface">Reproducibilidad (RN08)</h2>
+<span class="material-symbols-outlined text-title-lg text-primary" data-icon="verified_user">verified_user</span>
+</div>
+<dl class="flex flex-col gap-2.5 font-body-sm text-body-sm">
+<div class="flex items-center justify-between py-1 border-b border-outline-variant/60">
+<dt class="text-on-surface-variant">Semilla</dt>
+<dd class="font-mono font-medium text-on-surface tabular-nums">42</dd>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-outline-variant/60">
+<dt class="text-on-surface-variant">Hash dataset (demo)</dt>
+<dd class="font-mono text-on-surface">sha256:e3b0c442...</dd>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-outline-variant/60">
+<dt class="text-on-surface-variant">PostgreSQL JSONB</dt>
+<dd class="font-mono text-primary">16.2 · sha256:8f3a...</dd>
+</div>
+<div class="flex items-center justify-between py-1">
+<dt class="text-on-surface-variant">MongoDB</dt>
+<dd class="font-mono text-secondary">7.0.8 · sha256:4c19...</dd>
+</div>
+</dl>
+<button class="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-body-lg" data-icon="description">description</span>
+<span>Ver config YAML completa</span>
+</button>
+</section>
+</div>
+</div>
+</main>
+<!-- Discrete Footer -->
+<footer class="w-full max-w-[1440px] mx-auto px-6 py-4 border-t border-outline-variant text-center sm:text-left">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          CU-01, RF01, RF02, RF03, RF04, RN01-RN05, RNF04, RNF08, ADR-005, ADR-006
+        </p>
+</footer>
+</div>
+</div>
+<script src="app.js"></script>
+</body></html>

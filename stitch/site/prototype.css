@@ -1,0 +1,376 @@
+/* DuelDB Carbon Scientific — prototipo local; overrides sobre pantallas Stitch. */
+
+:root {
+  color-scheme: dark;
+  --duel-black: #08090B;
+  --duel-panel: #111319;
+  --duel-raised: #1B202A;
+  --duel-high: #242B38;
+  --duel-border: #303746;
+  --duel-border-strong: #4A5568;
+  --duel-text: #F3F4F6;
+  --duel-muted: #A7B0C0;
+  --duel-yellow: #F4C430;
+  --duel-yellow-soft: rgba(244, 196, 48, .12);
+  --duel-blue: #4DA3FF;
+  --duel-blue-soft: rgba(77, 163, 255, .14);
+  --duel-teal: #2DD4BF;
+  --duel-teal-soft: rgba(45, 212, 191, .13);
+  --duel-error: #F87171;
+  --duel-error-soft: rgba(248, 113, 113, .12);
+  --duel-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --duel-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html { scroll-behavior: smooth; }
+html.dark, html.light { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background-color: var(--duel-black) !important;
+  color: var(--duel-text) !important;
+  font-family: var(--duel-font);
+  letter-spacing: .005em;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(77, 163, 255, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 163, 255, .025) 1px, transparent 1px),
+    radial-gradient(circle at 12% 0%, rgba(244, 196, 48, .08), transparent 28rem),
+    radial-gradient(circle at 92% 12%, rgba(45, 212, 191, .06), transparent 24rem);
+  background-size: 32px 32px, 32px 32px, auto, auto;
+}
+
+::selection { background: var(--duel-yellow); color: var(--duel-black); }
+* { scrollbar-color: var(--duel-border-strong) var(--duel-panel); }
+
+/* Surfaces and structure */
+aside {
+  width: 17rem !important;
+  background-color: var(--duel-panel) !important;
+  border-color: var(--duel-border) !important;
+  background-image:
+    linear-gradient(180deg, rgba(244, 196, 48, .08), transparent 120px),
+    url("assets/dueldb-db-figure.svg");
+  background-repeat: no-repeat;
+  background-position: top left, center bottom 86px;
+  background-size: 100% 120px, 176px auto;
+}
+aside::after {
+  content: "";
+  position: absolute;
+  inset: auto 1rem 4.4rem 1rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--duel-yellow), transparent);
+  opacity: .45;
+  pointer-events: none;
+}
+aside { position: relative; }
+
+header, .bg-surface, .bg-surface-container-lowest, .bg-background {
+  background-color: var(--duel-panel) !important;
+  border-color: var(--duel-border) !important;
+}
+header { background-color: rgba(11, 13, 18, .92) !important; backdrop-filter: blur(10px); }
+
+.bg-surface-container-lowest,
+section.bg-surface-container-lowest,
+section.bg-surface-container-low,
+section.bg-surface-container,
+section.rounded-xl,
+section.rounded-lg {
+  background-color: var(--duel-panel) !important;
+  border-color: var(--duel-border) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .22);
+}
+.bg-surface-container-low,
+.bg-surface-container-low\/30,
+.bg-surface-container-low\/40,
+.bg-surface-container-low\/50,
+.bg-surface-container-low\/60,
+[class~="bg-surface-container-low/30"],
+[class~="bg-surface-container-low/40"],
+[class~="bg-surface-container-low/50"],
+[class~="bg-surface-container-low/60"] { background-color: rgba(27, 32, 42, .58) !important; }
+.bg-surface-container,
+.bg-surface-container\/60,
+[class~="bg-surface-container/60"] { background-color: var(--duel-raised) !important; }
+.bg-surface-container-high, .bg-surface-container-highest { background-color: var(--duel-high) !important; }
+.bg-surface-container-lowest { background-color: var(--duel-panel) !important; }
+.bg-background, .bg-surface { background-color: var(--duel-black) !important; }
+
+section { border-color: var(--duel-border) !important; }
+section > div, section h2 + p { border-color: var(--duel-border) !important; }
+.border-outline-variant,
+.border-outline-variant\/60,
+[class~="border-outline-variant/60"],
+.divide-outline-variant > *,
+.divide-outline-variant > * + * { border-color: var(--duel-border) !important; }
+.border-primary, .border-primary\/40, [class~="border-primary/40"] { border-color: var(--duel-yellow) !important; }
+.border-primary-fixed-dim { border-color: rgba(244, 196, 48, .45) !important; }
+.border-secondary, .border-secondary\/40, [class~="border-secondary/40"] { border-color: var(--duel-teal) !important; }
+.border-error, .border-error\/30, [class~="border-error/30"], .border-error\/30 { border-color: var(--duel-error) !important; }
+.border-tertiary, .border-tertiary-fixed-dim { border-color: var(--duel-blue) !important; }
+
+/* Typography */
+h1, h2, h3, h4, p, label, span, td, th, li { color: inherit; }
+h1, h2, h3 {
+  color: var(--duel-text) !important;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+h1 { line-height: 1.15; }
+h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: .65rem;
+  background: linear-gradient(90deg, var(--duel-yellow), var(--duel-blue));
+  border-radius: 999px;
+}
+h2 { font-weight: 600; }
+h2::before { content: none; }
+p, .text-on-surface-variant, .text-outline-variant, .text-muted { color: var(--duel-muted); }
+
+.text-on-surface, .text-on-background, .text-surface-container-lowest { color: var(--duel-text) !important; }
+.text-on-primary-fixed { color: var(--duel-blue) !important; }
+.text-on-surface-variant, .text-on-primary-container, .text-on-secondary-container { color: var(--duel-muted) !important; }
+.text-on-primary, .text-surface-container-lowest { color: var(--duel-black) !important; }
+
+/* Core accents: carbon + yellow + instrumental blue + teal */
+.text-primary, .text-primary-container { color: var(--duel-blue) !important; }
+.text-primary-fixed, .text-primary-fixed-dim, .text-on-primary-fixed-variant { color: var(--duel-blue) !important; }
+a.text-primary, button.text-primary { color: var(--duel-yellow) !important; }
+.text-secondary, .text-secondary-fixed, .text-on-secondary-fixed-variant { color: var(--duel-teal) !important; }
+.text-on-secondary { color: var(--duel-black) !important; }
+.text-on-secondary-fixed { color: var(--duel-black) !important; }
+.text-on-secondary-container { color: var(--duel-teal) !important; }
+.text-tertiary, .text-on-tertiary-fixed, .text-on-tertiary-fixed-variant { color: var(--duel-yellow) !important; }
+.text-error, .text-on-error-container { color: var(--duel-error) !important; }
+.text-on-primary-fixed-variant { color: var(--duel-blue) !important; }
+
+.bg-primary, .bg-primary-container { border-color: var(--duel-blue) !important; }
+.bg-primary { background-color: var(--duel-blue) !important; }
+.bg-primary-container { background-color: var(--duel-blue) !important; }
+.bg-primary-fixed { background-color: var(--duel-blue-soft) !important; }
+.bg-primary-fixed\/20, .bg-primary-fixed\/40, .bg-primary-fixed\/60,
+[class~="bg-primary-fixed/20"], [class~="bg-primary-fixed/40"], [class~="bg-primary-fixed/60"] { background-color: var(--duel-blue-soft) !important; }
+.bg-primary-fixed-dim { background-color: var(--duel-blue-soft) !important; }
+
+/* Both engine series remain distinguishable; no color-only reliance. */
+.bg-secondary { background-color: var(--duel-teal) !important; }
+.bg-secondary-container, .bg-secondary-fixed-dim { background-color: var(--duel-teal-soft) !important; }
+.bg-secondary-container\/15, .bg-secondary-container\/30, .bg-secondary-container\/40, .bg-secondary-container\/50,
+[class~="bg-secondary-container/15"], [class~="bg-secondary-container/30"], [class~="bg-secondary-container/40"], [class~="bg-secondary-container/50"] { background-color: var(--duel-teal-soft) !important; }
+.bg-secondary-fixed { background-color: var(--duel-teal) !important; }
+.ring-secondary { --tw-ring-color: var(--duel-teal) !important; }
+.bg-secondary + *, .text-secondary + * { color: inherit; }
+
+/* `.bg-primary-container` chart bars are blue; `.bg-secondary` bars are teal. */
+section .bg-primary-container.rounded-t-sm { background-color: var(--duel-blue) !important; }
+section .bg-secondary.rounded-t-sm { background-color: var(--duel-teal) !important; }
+
+/* Forms */
+input, select, textarea {
+  background-color: var(--duel-black) !important;
+  color: var(--duel-text) !important;
+  border-color: var(--duel-border) !important;
+  border-radius: .375rem !important;
+  box-shadow: none;
+}
+input::placeholder, textarea::placeholder { color: #758095 !important; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--duel-yellow); background-color: var(--duel-black); }
+input[type="number"], [class~="tabular-nums"], .font-mono { font-variant-numeric: tabular-nums; }
+input[type="number"], .font-mono { font-family: var(--duel-mono); }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--duel-yellow) !important;
+  outline-offset: 2px;
+  border-color: var(--duel-yellow) !important;
+  box-shadow: 0 0 0 3px rgba(244, 196, 48, .12) !important;
+}
+[disabled] { opacity: .48; cursor: not-allowed; }
+[aria-invalid="true"] { border-color: var(--duel-error) !important; box-shadow: 0 0 0 1px var(--duel-error) !important; }
+
+/* Buttons */
+button {
+  border-color: var(--duel-border) !important;
+  color: var(--duel-text);
+  background-color: var(--duel-raised);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+button:hover:not([disabled]) { border-color: var(--duel-yellow) !important; }
+button[class*="bg-surface"],
+button.bg-background,
+button.bg-on-surface,
+button.bg-on-background {
+  background-color: var(--duel-raised) !important;
+  color: var(--duel-text) !important;
+}
+button.bg-primary,
+button.bg-on-surface,
+button.bg-on-background,
+button.bg-primary-container {
+  background-color: var(--duel-yellow) !important;
+  border-color: var(--duel-yellow) !important;
+  color: var(--duel-black) !important;
+}
+button.bg-primary .material-symbols-outlined,
+button.bg-on-surface .material-symbols-outlined,
+button.bg-on-background .material-symbols-outlined { color: var(--duel-black); }
+button.bg-primary:hover, button.bg-on-surface:hover, button.bg-on-background:hover { background-color: #FFD45C !important; }
+button[aria-selected="true"], button.font-semibold, button.border-primary { border-color: var(--duel-yellow) !important; }
+button[aria-selected="true"] { background-color: var(--duel-yellow-soft) !important; color: var(--duel-yellow) !important; }
+button[role="tab"] { border-radius: .375rem; }
+button[role="tab"][aria-selected="true"] { color: var(--duel-yellow) !important; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 20; }
+
+a { color: var(--duel-blue); text-decoration-color: rgba(77, 163, 255, .4); }
+a:hover { color: var(--duel-yellow) !important; }
+a[href$=".pdf" i], a[title*="PDF" i] { color: var(--duel-yellow); }
+
+/* Navigation */
+aside a {
+  border-radius: .5rem;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+aside a:hover { background-color: var(--duel-raised) !important; }
+aside a[class*="border-primary"] {
+  background-color: var(--duel-yellow-soft) !important;
+  color: var(--duel-yellow) !important;
+  border-color: var(--duel-yellow) !important;
+  border-left-color: var(--duel-yellow) !important;
+}
+aside a[class*="border-primary"] .material-symbols-outlined { color: var(--duel-yellow); }
+aside .material-symbols-outlined { color: var(--duel-muted); }
+aside > div:first-child > div:first-child > div:first-child {
+  background: linear-gradient(135deg, var(--duel-yellow), var(--duel-blue)) !important;
+  color: var(--duel-black) !important;
+  box-shadow: 0 8px 20px rgba(244, 196, 48, .16);
+}
+
+/* Tables and data density */
+table { border-color: var(--duel-border); font-variant-numeric: tabular-nums; }
+th {
+  background-color: var(--duel-raised) !important;
+  color: var(--duel-muted) !important;
+  border-color: var(--duel-border) !important;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  font-size: .68rem !important;
+}
+td { border-color: var(--duel-border) !important; color: var(--duel-text); }
+tbody tr { background-color: transparent; }
+tbody tr:hover { background-color: rgba(77, 163, 255, .065) !important; }
+tbody tr[hidden], tr[hidden] { display: none; }
+tbody tr:nth-child(even) { background-color: rgba(27, 32, 42, .32); }
+[class*="tabular-nums"], .font-mono { font-variant-numeric: tabular-nums; }
+
+/* Badges */
+.rounded-full, [class*="px-2 py-0.5"], [class*="px-1.5 py-0.5"], [class*="px-2.5 py-1"] { border-color: var(--duel-border); }
+.bg-secondary-container .text-on-secondary-container { color: var(--duel-teal) !important; }
+.bg-primary-fixed .text-primary, .bg-primary-fixed .text-primary-container { color: var(--duel-blue) !important; }
+
+/* KPI cards and database-themed accents */
+section.rounded-xl > div:first-child { border-color: var(--duel-border); }
+section.rounded-xl { position: relative; overflow: hidden; }
+section.rounded-xl::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--duel-yellow), transparent 42%, var(--duel-blue) 78%, var(--duel-teal));
+  opacity: .55;
+  pointer-events: none;
+}
+section.rounded-xl h2::after { content: none; }
+
+/* Original state accents mapped into Carbon Scientific palette. */
+.bg-error, .bg-error-container { background-color: var(--duel-error-soft) !important; border-color: var(--duel-error) !important; }
+.bg-error-container\/20, .bg-error-container\/40,
+[class~="bg-error-container/20"], [class~="bg-error-container/40"] { background-color: var(--duel-error-soft) !important; }
+.bg-tertiary { background-color: var(--duel-yellow) !important; }
+.bg-tertiary-fixed { background-color: var(--duel-yellow-soft) !important; }
+.bg-tertiary-fixed\/20, .bg-tertiary-fixed\/25, .bg-tertiary-fixed\/40, .bg-tertiary-fixed\/50, .bg-tertiary-fixed\/60,
+[class~="bg-tertiary-fixed/20"], [class~="bg-tertiary-fixed/25"], [class~="bg-tertiary-fixed/40"], [class~="bg-tertiary-fixed/50"], [class~="bg-tertiary-fixed/60"] { background-color: var(--duel-yellow-soft) !important; }
+.bg-on-surface { background-color: var(--duel-text); }
+
+/* Prototype toast */
+.dueldb-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 9999;
+  max-width: min(34rem, calc(100vw - 2rem));
+  padding: .85rem 1rem;
+  border: 1px solid var(--duel-yellow);
+  border-radius: .5rem;
+  background: var(--duel-panel);
+  color: var(--duel-text);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .5);
+  font-family: var(--duel-font);
+  font-size: .875rem;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translateY(.5rem);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.dueldb-toast::before { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .5rem; border-radius: 50%; background: var(--duel-yellow); }
+.dueldb-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+/* Keyboard / table filtering */
+[hidden] { display: none !important; }
+
+/* Simple YAML dialog */
+.yaml-dialog {
+  max-width: min(44rem, calc(100vw - 2rem));
+  width: 100%;
+  border: 1px solid var(--duel-border);
+  border-radius: .5rem;
+  padding: 1rem;
+  background: var(--duel-panel);
+  color: var(--duel-text);
+  font-family: var(--duel-font);
+}
+.yaml-dialog::backdrop { background: rgba(0, 0, 0, .62); }
+.yaml-dialog pre {
+  max-height: 60vh;
+  overflow: auto;
+  padding: .75rem;
+  background: var(--duel-black);
+  color: var(--duel-teal);
+  border: 1px solid var(--duel-border);
+  border-radius: .375rem;
+  white-space: pre-wrap;
+  font-family: var(--duel-mono);
+}
+.yaml-dialog button { margin-top: .75rem; }
+
+/* Responsive */
+@media (max-width: 1023px) {
+  aside { width: 16rem !important; background-image: linear-gradient(180deg, rgba(244, 196, 48, .08), transparent 120px); }
+  section.rounded-xl { box-shadow: none; }
+}
+@media (max-width: 767px) {
+  body::before { background-size: 24px 24px, 24px 24px, auto, auto; }
+  h1 { font-size: 1.5rem !important; }
+}
+
+/* Print */
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #111 !important; }
+  body::before { display: none; }
+  aside, header, .dueldb-toast { display: none !important; }
+  body { display: block !important; overflow: visible !important; height: auto !important; }
+  main { overflow: visible !important; }
+  section { box-shadow: none !important; break-inside: avoid; }
+}

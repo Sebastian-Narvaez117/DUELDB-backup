@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Configuración — DuelDB | Benchmarking Académico</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "secondary": "#026e00",
+            "tertiary-fixed": "#ffddb0",
+            "outline": "#72787f",
+            "inverse-surface": "#283044",
+            "on-tertiary": "#ffffff",
+            "surface-variant": "#dae2fd",
+            "primary-fixed": "#cde5ff",
+            "surface-container": "#eaedff",
+            "primary-fixed-dim": "#9acbfb",
+            "on-tertiary-fixed-variant": "#614000",
+            "on-primary-fixed": "#001d32",
+            "on-primary-fixed-variant": "#0b4a73",
+            "on-surface-variant": "#41474e",
+            "on-tertiary-container": "#ffdaa6",
+            "on-primary-container": "#c9e3ff",
+            "error": "#ba1a1a",
+            "surface-bright": "#faf8ff",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#91fb7b",
+            "on-secondary-fixed": "#002200",
+            "background": "#faf8ff",
+            "tertiary-fixed-dim": "#f2be6d",
+            "surface": "#faf8ff",
+            "surface-dim": "#d2d9f4",
+            "on-secondary-fixed-variant": "#015300",
+            "tertiary-container": "#835b13",
+            "on-background": "#131b2e",
+            "primary": "#134f77",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "outline-variant": "#c1c7cf",
+            "primary-container": "#336791",
+            "on-error": "#ffffff",
+            "surface-tint": "#2e628c",
+            "surface-container-low": "#f2f3ff",
+            "tertiary": "#664400",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#281800",
+            "surface-container-high": "#e2e7ff",
+            "secondary-fixed-dim": "#76dd62",
+            "inverse-primary": "#9acbfb",
+            "secondary-fixed": "#91fb7b",
+            "on-secondary-container": "#027500",
+            "surface-container-highest": "#dae2fd",
+            "on-surface": "#131b2e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-lg": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; font-size: 20px; }
+  </style>
+<link href="prototype.css" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-background antialiased">
+<div class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 z-30 flex flex-col justify-between h-screen w-64 px-4 py-6 bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant dark:border-outline">
+<div>
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 mb-8">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary font-title-lg text-title-lg">
+            DB
+          </div>
+<div>
+<div class="text-headline-md font-headline-md text-primary dark:text-inverse-primary leading-none">DuelDB</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">Benchmarking Académico</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="index.html">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span>Inicio</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="nuevo-experimento.html">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span>Nuevo experimento</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="ejecucion.html">
+<span class="material-symbols-outlined" data-icon="play_circle">play_circle</span>
+<span>Ejecución en curso</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="resultados.html">
+<span class="material-symbols-outlined" data-icon="bar_chart">bar_chart</span>
+<span>Resultados</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant pl-3.5 hover:bg-surface-container dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="historicos.html">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>Históricos</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary pl-3 bg-surface-container transition-colors duration-150" href="configuracion.html">
+<span class="material-symbols-outlined" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span>Configuración</span>
+</a>
+</nav>
+</div>
+<!-- Footer -->
+<div class="pt-4 border-t border-outline-variant space-y-2 px-2">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="tag">tag</span>
+<span class="tabular-nums">v2.4.0</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+<span class="material-symbols-outlined text-secondary" data-icon="dns">dns</span>
+<span>Docker Engine conectado</span>
+</div>
+</div>
+</aside>
+<!-- Main Wrapper -->
+<div class="flex-1 ml-64 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 flex justify-between items-center w-full h-16 px-6 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<!-- Search bar on left -->
+<div class="relative w-80">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Buscar parámetros, ADR o variables..." type="text"/>
+</div>
+<!-- Trailing actions -->
+<div class="flex items-center gap-4">
+<button aria-label="Notificaciones" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<div class="flex items-center gap-3 pl-3 border-l border-outline-variant">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Retrato profesional de estudio de un investigador académico masculino con gafas y camisa formal en tonos neutros, iluminación limpia y fondo claro minimalista acorde al estilo corporativo moderno de DuelDB." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8L2pbsAWQx47DRNPSah5q1hgo7zmL8Rc9LPiQ4nTktmjLBErpN3u-_wp9QLNWwUI8Bc5MK9GUY7V2N9TBFIYNXRPH_i8igAa4AGKNtQCs6RNdUPp2y9lzzZ3czZiozEAtu0ZdXlJlM9m7JuCije3gt_w3NA3FX5rvi3Q-0HVUhwkOgTmbQj2MVg_JiiugaCFOCrAWUemgzfFUiqw7w1LHf8yyb60lMO2szpSyo58B2WrJ6pmMH8qFSbELUoM8Eg"/>
+<span class="text-label-lg font-label-lg text-on-surface">Dr. Carlos Mendoza — Investigador</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-4 border-b border-outline-variant">
+<div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface">Configuración</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">
+              CU-03 Aprovisionamiento del entorno, verificación RNF02 y seguridad RNF08 — Referencias: RF02, RF03, RN01, RN02, RN08, ADR-001, ADR-004, ADR-006
+            </p>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="h-9 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-label-lg font-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150 flex items-center gap-2" id="btn-export-yaml-top" type="button">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+<span>Exportar YAML (RN08)</span>
+</button>
+<button class="h-9 px-4 rounded-lg bg-primary text-on-primary text-label-lg font-label-lg hover:bg-primary-container transition-colors duration-150 flex items-center gap-2" id="btn-verify-env-top" type="button">
+<span class="material-symbols-outlined" data-icon="verified">verified</span>
+<span>Verificar entorno</span>
+</button>
+</div>
+</div>
+<!-- Status Toast Banner (Hidden by default) -->
+<div class="hidden p-3 rounded-lg bg-secondary-container/30 border border-secondary text-on-secondary-fixed flex items-center justify-between text-body-md font-body-md" id="env-status-banner">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="check_circle">check_circle</span>
+<span id="env-status-text">Verificación completada: Docker Engine, recursos idénticos y perfil de durabilidad estricto conformes a RNF02/RNF08.</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="document.getElementById('env-status-banner').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- 1. Docker Engine -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">1. Docker Engine</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<button class="h-8 px-3 rounded-lg bg-primary text-on-primary text-label-md font-label-md hover:bg-primary-container transition-colors duration-150 flex items-center gap-1.5" id="btn-verify-env-sec1" type="button">
+<span class="material-symbols-outlined" data-icon="refresh">refresh</span>
+<span>Verificar entorno</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">Estado de conexión</div>
+<div class="mt-1 flex items-center gap-1.5 text-title-sm font-title-sm text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Conectado</span>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">Versión</div>
+<div class="mt-1 text-title-sm font-title-sm text-on-surface tabular-nums">26.1.4</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">cgroups v2</div>
+<div class="mt-1 text-title-sm font-title-sm text-secondary">Activo</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">Arquitectura</div>
+<div class="mt-1 text-title-sm font-title-sm text-on-surface">Linux x86-64</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">Socket montado</div>
+<div class="mt-1 text-body-sm font-body-sm text-on-surface font-mono truncate" title="/var/run/docker.sock — excepción consciente ADR-004">/var/run/docker.sock</div>
+<div class="text-label-sm font-label-sm text-tertiary">Excepción ADR-004</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">Red aislada</div>
+<div class="mt-1 text-title-sm font-title-sm text-on-surface">dueldb-net (bridge)</div>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-tertiary-fixed/40 border border-tertiary-fixed-dim text-on-tertiary-fixed text-body-sm font-body-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary" data-icon="info">info</span>
+<span>Sin Docker Engine activo no es posible aprovisionar ni configurar los motores.</span>
+</div>
+</section>
+<!-- 2. Motores de base de datos (RF02/RF03) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">2. Motores de base de datos (RF02/RF03)</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<button class="h-8 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container-low transition-colors duration-150 flex items-center gap-1.5" id="btn-recreate-containers" type="button">
+<span class="material-symbols-outlined" data-icon="restart_alt">restart_alt</span>
+<span>Recrear contenedores desde estado limpio</span>
+</button>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+<!-- PostgreSQL Card -->
+<div class="p-4 rounded-xl border border-outline-variant bg-surface-container-low/50 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<h3 class="text-title-lg font-title-lg text-primary-container">PostgreSQL (JSONB)</h3>
+</div>
+<span class="px-2 py-0.5 rounded-lg bg-secondary-container/40 text-on-secondary-container text-label-sm font-label-sm">Estado contenedor: Limpio</span>
+</div>
+<div class="grid grid-cols-2 gap-2 text-body-sm font-body-sm">
+<div>
+<span class="text-on-surface-variant block">Imagen</span>
+<span class="font-mono text-on-surface">postgres:16.4-bookworm</span>
+</div>
+<div>
+<span class="text-on-surface-variant block">Digest pinneado</span>
+<span class="font-mono text-on-surface tabular-nums">sha256:4a8f...91c2</span>
+</div>
+<div class="col-span-2">
+<span class="text-on-surface-variant">Política de tag: </span>
+<span class="text-on-surface font-medium">Sin tag mutable (digest inmutable)</span>
+</div>
+</div>
+</div>
+<!-- MongoDB Card -->
+<div class="p-4 rounded-xl border border-outline-variant bg-surface-container-low/50 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<h3 class="text-title-lg font-title-lg text-secondary">MongoDB (Standalone)</h3>
+</div>
+<span class="px-2 py-0.5 rounded-lg bg-secondary-container/40 text-on-secondary-container text-label-sm font-label-sm">Estado contenedor: Limpio</span>
+</div>
+<div class="grid grid-cols-2 gap-2 text-body-sm font-body-sm">
+<div>
+<span class="text-on-surface-variant block">Imagen</span>
+<span class="font-mono text-on-surface">mongo:7.0.14-jammy</span>
+</div>
+<div>
+<span class="text-on-surface-variant block">Digest pinneado</span>
+<span class="font-mono text-on-surface tabular-nums">sha256:9c3e...77b1</span>
+</div>
+<div class="col-span-2">
+<span class="text-on-surface-variant">Topología: </span>
+<span class="text-on-surface font-medium">Standalone sin réplica ni sharding</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Recursos idénticos por motor (RN01 / RNF02) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">3. Recursos idénticos por motor (RN01 / RNF02)</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2.5 py-1 rounded-lg bg-secondary-container/40 text-on-secondary-container text-label-md font-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary" data-icon="verified">verified</span>
+                Recursos idénticos verificados en cada prueba
+              </span>
+</div>
+</div>
+<div class="overflow-x-auto border border-outline-variant rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-2.5 px-4">Recurso</th>
+<th class="py-2.5 px-4 text-primary-container">PostgreSQL (JSONB)</th>
+<th class="py-2.5 px-4 text-secondary">MongoDB (Standalone)</th>
+<th class="py-2.5 px-4">Mecanismo de cumplimiento</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md tabular-nums">
+<tr>
+<td class="py-2.5 px-4 font-medium">CPU</td>
+<td class="py-2.5 px-4">4 vCPU</td>
+<td class="py-2.5 px-4">4 vCPU</td>
+<td class="py-2.5 px-4 text-on-surface-variant">cgroups v2 límites estrictos</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">RAM</td>
+<td class="py-2.5 px-4">8 GB</td>
+<td class="py-2.5 px-4">8 GB</td>
+<td class="py-2.5 px-4 text-on-surface-variant">cgroups v2 límites estrictos</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Disco</td>
+<td class="py-2.5 px-4">40 GB NVMe</td>
+<td class="py-2.5 px-4">40 GB NVMe</td>
+<td class="py-2.5 px-4 text-on-surface-variant">Volumen local dedicado</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">shm_size</td>
+<td class="py-2.5 px-4">2 GB</td>
+<td class="py-2.5 px-4">2 GB</td>
+<td class="py-2.5 px-4 text-on-surface-variant">Parámetro Docker explícito</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">memory-swap</td>
+<td class="py-2.5 px-4">0 / deshabilitado</td>
+<td class="py-2.5 px-4">0 / deshabilitado</td>
+<td class="py-2.5 px-4 text-on-surface-variant">Sin paginación a disco</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<span>Nota: Page cache del host documentado (no pinneado) en el registro del experimento.</span>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface text-label-sm font-label-sm">
+              Cualquier diferencia de configuración entre PostgreSQL y MongoDB se documenta (RN02)
+            </span>
+</div>
+</section>
+<!-- 4. Durabilidad equivalente (RN02 + ADR-006 perfil estricto) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">4. Durabilidad equivalente (RN02 + ADR-006 perfil estricto)</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="overflow-x-auto border border-outline-variant rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-2.5 px-4">Dimensión</th>
+<th class="py-2.5 px-4 text-primary-container">PostgreSQL (JSONB)</th>
+<th class="py-2.5 px-4 text-secondary">MongoDB (Standalone)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md">
+<tr>
+<td class="py-2.5 px-4 font-medium">Persistencia en disco</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">fsync=on, synchronous_commit=on</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">journaling activo, writeConcern {w:1, j:true}</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Integridad / Checkpoint</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">full_page_writes=on</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">syncPeriodSecs=60 (default)</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Aislamiento / Lectura</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">read committed</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">readConcern=local + readPreference=primary</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-3 rounded-lg bg-error-container/40 border border-error/30 text-on-error-container text-body-sm font-body-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-error" data-icon="gavel">gavel</span>
+<span>No relajar durabilidad en ejecuciones válidas; perfil relajado solo documentado, nunca por defecto.</span>
+</div>
+</section>
+<!-- 5. Índices equivalentes y mapeo por query -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">5. Índices equivalentes y mapeo por query</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="overflow-x-auto border border-outline-variant rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-md font-label-md text-on-surface-variant">
+<th class="py-2.5 px-4">Tipo de consulta / Parámetro</th>
+<th class="py-2.5 px-4 text-primary-container">PostgreSQL (JSONB)</th>
+<th class="py-2.5 px-4 text-secondary">MongoDB (Standalone)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md">
+<tr>
+<td class="py-2.5 px-4 font-medium">Igualdad sobre campo indexado</td>
+<td class="py-2.5 px-4">B-tree sobre expresión / <span class="font-mono text-body-sm">jsonb_ops</span></td>
+<td class="py-2.5 px-4">Índice simple / compuesto</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Rango numérico o temporal</td>
+<td class="py-2.5 px-4">B-tree sobre expresión casteada</td>
+<td class="py-2.5 px-4">Índice B-tree estándar</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Contención / match en JSON</td>
+<td class="py-2.5 px-4">GIN (<span class="font-mono text-body-sm">jsonb_ops</span> / <span class="font-mono text-body-sm">jsonb_path_ops</span>)</td>
+<td class="py-2.5 px-4">Multikey (no presentado como equivalencia 1:1)</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Orden y Limit</td>
+<td class="py-2.5 px-4">B-tree ordenado + <span class="font-mono text-body-sm">LIMIT</span></td>
+<td class="py-2.5 px-4">Índice ordenado + <span class="font-mono text-body-sm">.sort().limit()</span></td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Mantenimiento / estadísticas</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">ANALYZE / VACUUM / autovacuum</td>
+<td class="py-2.5 px-4">N/A + procedimiento de carga inicial idéntico</td>
+</tr>
+<tr>
+<td class="py-2.5 px-4 font-medium">Collation</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">C / UTF-8</td>
+<td class="py-2.5 px-4 font-mono text-body-sm">simple</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant space-y-2">
+<div class="text-title-sm font-title-sm text-on-surface">Diferencias no equiparables y orden de carga inicial</div>
+<ul class="list-disc pl-5 space-y-1 text-body-sm font-body-sm text-on-surface-variant">
+<li>PostgreSQL GIN (<span class="font-mono">jsonb_ops</span>) indexa claves y valores en estructura invertida, mientras que MongoDB Multikey indexa elementos de arreglos; no se reportan como equivalencia 1:1.</li>
+<li>Orden determinista de carga inicial: inserción por lotes con semilla fija → creación de índices → <span class="font-mono">ANALYZE</span> (PG) → calentamiento controlado de caché antes de medir.</li>
+</ul>
+</div>
+</section>
+<!-- 6. Calibración de caché y compresión -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">6. Calibración de caché y compresión</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant space-y-2">
+<div class="text-title-sm font-title-sm text-primary-container">PostgreSQL (JSONB)</div>
+<div class="text-body-md font-body-md tabular-nums">
+<div><span class="text-on-surface-variant">shared_buffers:</span> <span class="font-semibold">2 GB</span></div>
+<div><span class="text-on-surface-variant">effective_cache_size:</span> <span class="font-semibold">6 GB</span></div>
+<div><span class="text-on-surface-variant">Compresión TOAST:</span> <span class="font-mono text-body-sm">pglz / lz4</span></div>
+</div>
+</div>
+<div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant space-y-2">
+<div class="text-title-sm font-title-sm text-secondary">MongoDB (WiredTiger)</div>
+<div class="text-body-md font-body-md tabular-nums">
+<div><span class="text-on-surface-variant">wiredTigerCacheSizeGB:</span> <span class="font-semibold">2 GB</span></div>
+<div><span class="text-on-surface-variant">Compressor:</span> <span class="font-mono text-body-sm">snappy / zstd</span></div>
+</div>
+</div>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+            Nota: Documentado como no equiparable si no está pinneado.
+          </p>
+</section>
+<!-- 7. Seguridad (RNF08) & 8. Registro y trazabilidad (RN08) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- 7. Seguridad (RNF08) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">7. Seguridad (RNF08)</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<div class="p-3 rounded-lg bg-primary-fixed/40 border border-primary-fixed-dim text-on-primary-fixed text-body-sm font-body-sm font-medium">
+              Credenciales SOLO por variables de entorno; nunca en código fuente ni YAML versionado.
+            </div>
+<div>
+<div class="text-label-md font-label-md text-on-surface-variant mb-2">Variables de entorno requeridas (sin valores):</div>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-body-sm">POSTGRES_USER</span>
+<span class="px-2 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-body-sm">POSTGRES_PASSWORD</span>
+<span class="px-2 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-body-sm">POSTGRES_DB</span>
+<span class="px-2 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-body-sm">MONGO_INITDB_ROOT_USERNAME</span>
+<span class="px-2 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-body-sm">MONGO_INITDB_ROOT_PASSWORD</span>
+<span class="px-2 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-body-sm">DUELDB_DOCKER_SOCKET</span>
+</div>
+</div>
+<div class="space-y-2 pt-2 border-t border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface-variant">Checklist de verificación:</div>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-secondary" data-icon="check_circle">check_circle</span>
+<span>Secretos no expuestos en logs</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-secondary" data-icon="check_circle">check_circle</span>
+<span>YAML exportado libre de credenciales</span>
+</div>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-secondary" data-icon="check_circle">check_circle</span>
+<span>Red aislada sin puertos públicos</span>
+</div>
+</div>
+</section>
+<!-- 8. Registro y trazabilidad (RN08) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between space-y-4">
+<div class="space-y-4">
+<div class="flex items-center gap-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">8. Registro y trazabilidad (RN08)</h2>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm">Demo</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant">
+                Resumen de configuración completa exportable en YAML, incluyendo digest inmutable de imágenes, versión exacta de motores, perfil de durabilidad ADR-006 y semilla determinista por experimento.
+              </p>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant font-mono text-body-sm text-on-surface space-y-1 tabular-nums">
+<div>dueldb_version: "2.4.0"</div>
+<div>postgres_digest: "sha256:4a8f...91c2"</div>
+<div>mongo_digest: "sha256:9c3e...77b1"</div>
+<div>durability_profile: "strict_adr_006"</div>
+<div>experiment_seed: 20250412</div>
+</div>
+</div>
+<div class="pt-2">
+<button class="w-full h-9 px-4 rounded-lg bg-primary text-on-primary text-label-lg font-label-lg hover:bg-primary-container transition-colors duration-150 flex items-center justify-center gap-2" id="btn-export-yaml-bottom" type="button">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+<span>Exportar configuración YAML</span>
+</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<script>
+    function showBanner(message) {
+      const banner = document.getElementById('env-status-banner');
+      const text = document.getElementById('env-status-text');
+      text.textContent = message;
+      banner.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btn-verify-env-top').addEventListener('click', () => {
+      showBanner('Verificación completada: Docker Engine 26.1.4 conectado, cgroups v2 activo, recursos idénticos (4 vCPU / 8 GB RAM) y seguridad RNF08 conformes.');
+    });
+
+    document.getElementById('btn-verify-env-sec1').addEventListener('click', () => {
+      showBanner('Docker Engine verificado: socket /var/run/docker.sock activo (ADR-004) y red aislada dueldb-net operativa.');
+    });
+
+    document.getElementById('btn-recreate-containers').addEventListener('click', () => {
+      showBanner('Contenedores PostgreSQL (16.4-bookworm) y MongoDB (7.0.14-jammy) recreados desde estado limpio.');
+    });
+
+    function exportYaml() {
+      const yamlContent = [
+        'dueldb_version: "2.4.0"',
+        'docker_engine: "26.1.4"',
+        'network: "dueldb-net"',
+        'engines:',
+        '  postgresql:',
+        '    image: "postgres:16.4-bookworm"',
+        '    digest: "sha256:4a8f...91c2"',
+        '    shared_buffers: "2GB"',
+        '  mongodb:',
+        '    image: "mongo:7.0.14-jammy"',
+        '    digest: "sha256:9c3e...77b1"',
+        '    wiredTigerCacheSizeGB: 2',
+        'durability_profile: "strict_adr_006"',
+        'experiment_seed: 20250412'
+      ].join('\n');
+      const blob = new Blob([yamlContent], { type: 'text/yaml;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dueldb-config-rn08.yaml';
+      a.click();
+      URL.revokeObjectURL(url);
+      showBanner('Archivo dueldb-config-rn08.yaml exportado sin credenciales (RNF08 / RN08).');
+    }
+
+    document.getElementById('btn-export-yaml-top').addEventListener('click', exportYaml);
+    document.getElementById('btn-export-yaml-bottom').addEventListener('click', exportYaml);
+  </script>
+<script src="app.js"></script>
+</body></html>

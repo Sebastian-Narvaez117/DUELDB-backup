@@ -4,114 +4,135 @@ context: |
   PROYECTO
   DuelDB es un banco de pruebas automatizado y reproducible que compara
   PostgreSQL (JSONB) y MongoDB en ingesta y consulta concurrente de eventos
-  semiestructurados. Es el proyecto de tesis de Sebastian (UNL, Computación).
-  El rigor experimental (equidad entre motores, reproducibilidad, validez
-  estadística) pesa más que la velocidad de desarrollo.
+  semiestructurados. Feature A `esqueleto-cli-config`; Feature B
+  `ejecucion-con-validacion`. La evaluación requiere dos funcionalidades
+  implementadas y evidencia de generación automática de código. No se reestructura
+  el repo: un solo paquete src/dueldb, dividido por responsabilidad; tests en
+  tests/. No se inventan requisitos.
 
-  FUENTES DE VERDAD (léelas antes de redactar cualquier artefacto)
-  - docs/propuesta.md: requisitos RF/RNF, reglas de negocio RN, casos de uso CU,
-    modelo de dominio, arquitectura y BPMN.
-  - docs/decisiones/ADR-*.md: decisiones tomadas. Si un ADR contradice la
-    propuesta, gana el ADR más reciente.
-  No inventes requisitos. Si algo es ambiguo o falta, regístralo como pregunta
-  abierta y detente a preguntar; no lo resuelvas en silencio.
+  FUENTES DE VERDAD
+  - docs/propuesta.md: RF, RN, RNF, CU, modelo, arquitectura y BPMN.
+  - docs/decisiones/: ADRs. Si un ADR contradice la propuesta, gana el ADR más reciente.
+  - openspec/: changes, specs, design, tasks, reglas y contexto vigente.
+  No se usa specs/NNN-nombre/. Si algo falta, registra pregunta; no lo resuelvas
+  en silencio. Se sigue el flujo OpenSpec. Conflictos con artifacts externos se
+  reportan; no se editan en silencio.
 
   IDIOMA
-  Redacta todos los artefactos en español. Mantén los IDs (RF01, RN06, CU-02)
-  y los nombres de módulos del dominio tal como aparecen en la propuesta.
+  Artefactos en español. Mantén IDs (RF01, RN06, CU-01, RN09), nombres de
+  módulos y nombres del dominio.
 
-  RESTRICCIONES DEL EXPERIMENTO (no negociables)
-  - Un solo motor activo por prueba, siempre desde estado limpio (RN01).
-  - Límites idénticos de CPU, RAM y disco, verificables en cada prueba (RN01, RNF02).
-  - Dataset con semilla fija y hash idéntico para ambos motores (RN03, RNF01).
-    Toda aleatoriedad usa la semilla del experimento.
-  - Calentamiento antes de medir; sus métricas se descartan (RN04).
-  - Una prueba es válida si error < 1 % y sin fallos de entorno; si no, se
-    descarta y se repite; tras 3 descartes se detiene (RN06).
-  - Los umbrales (5 repeticiones, 1 % de error, 3 descartes) son configurables
-    por experimento. Nunca los escribas como constantes fijas en el código.
-  - Todo lo no equiparable entre motores se documenta (RN02).
-  - Se registran versión, configuración, semilla, parámetros y resultados
-    crudos de cada prueba (RN08).
+  ARTIFACTS BREVES
+  Todo artefacto breve; máximo una página. No listas de palabras clave ni
+  repetición; detalle técnico solo en design; scenarios verificables.
+  En proposal lista supuestos en una tabla para aprobación de una vez.
 
-  DECISIONES VIGENTES (detalle en docs/decisiones/)
-  - Solo Linux x86-64 nativo con Docker Engine y cgroups v2 (ADR-001).
-  - Métricas de recursos como MuestraRecurso hija de Prueba, con agregados en
-    Resultado; tamaños en bytes int64 (ADR-002).
-  - Estadísticos: media, mediana, desviación estándar muestral, IC95 (t de
-    Student), mínimo, máximo y n. Percentiles p50/p95/p99 sobre las muestras de
-    todos los clientes juntas, nunca promediando por cliente (ADR-003).
-  - El Orquestador corre en contenedor con el socket de Docker montado;
-    excepción documentada a RNF08 (ADR-004).
-  - Escenarios INGESTA, CONSULTA y MIXTO configurables en YAML; carga
-    closed-loop (limitación: no corrige coordinated omission) (ADR-005).
-  - Durabilidad equivalente: PostgreSQL fsync/synchronous_commit/full_page_writes
-    activos; MongoDB journaling con writeConcern {w:1, j:true}; versiones
-    fijadas por digest de imagen (ADR-006).
+  MODELO DE DOMINIO
+  `Escenario` contiene solo `nombre`, `tipo`, `clientesConcurrentes`; no `mezcla`,
+  no `tamanioLote`. `tipo` = `Literal["INGESTA","CONSULTA","MIXTO"]`.
+  `Experimento`, `Prueba`, `Escenario`, `LimitesRecursos`, `MotorBD`.
+  `motores`, `escenarios`, `semilla`, `duracionWarmup`, `duracionMedicion`,
+  `timeoutOperacion`, `intervaloMuestreo`, `repeticiones`, `limites`, `umbralError`,
+  `maxDescartes`, `mínimos`, `umbrales`.
+  Duraciones `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`,
+  `intervaloMuestreo` son números en segundos. `umbralError` fracción 0-1;
+  `umbralError=0.01` equivale a 1 %; no `umbralError=1%`. `cpu` en núcleos.
+  `ramBytes`, `discoBytes` enteros en bytes. `cpu`, `ramBytes`, `discoBytes` positivos.
+  Límites idénticos por motor; verificables; no se inventan.
 
-  ARQUITECTURA
-  Módulos de responsabilidad única: Orquestador, Gestor de entorno, Generador de
-  datos, Generador de carga, Recolector de métricas, Analizador estadístico,
-  Generador de reportes y Almacén de resultados. Los motores se acceden mediante
-  una interfaz común "Ingesta y consulta". Agregar un motor o escenario debe
-  hacerse implementando esa interfaz, sin modificar el núcleo (RNF05). El Almacén
-  de resultados es independiente de los motores evaluados.
+  RESTRICCIONES DEL EXPERIMENTO (RN01–RN09)
+  - RN01 un solo motor activo por prueba, estado limpio; límites idénticos CPU/RAM/disco.
+  - RN02 durabilidad/índices equivalentes; no equiparables documentados.
+  - RN03 dataset semilla fija, mismo volumen/forma; `semilla` entero.
+  - RN04 warm-up antes de medir; métricas warm-up descartadas.
+  - RN05 `motores × escenarios × repeticiones`, repeticiones válidas;
+    `repeticiones=5`, valor por defecto 5, mínimo permitido 5;
+    `mínimo permitido repeticiones=5`; `motores=2`, `escenarios=1`, `mínimos`;
+    `umbrales`, `maxDescartes`, `umbralError`. Nada hardcodeado.
+  - RN06 prueba válida si `error < umbralError`, `umbralError` configurable,
+    sin fallos de entorno; si no, `descartar` + repetir; `maxDescartes`
+    por experimento; tras `maxDescartes`, detener. `umbralError=0.01` equivale a 1 %.
+  - RN07 medir throughput, latencias, CPU, RAM, E/S, almacenamiento si aplica.
+  - RN08 registrar versión, configuración, semilla, parámetros, resultados crudos.
+  - RN09 experimento con pruebas ejecutadas no se puede modificar ni eliminar.
+    Cualquier `Prueba` vinculada bloquea `update`, `delete`; no se cambia `Experimento`.
+  - Credenciales solo por variables de entorno; no secretos en código ni YAML versionado.
 
-  STACK
-  Python 3.12+, pyproject.toml, pytest. Carga: psycopg, PyMongo y
-  multiprocessing. Datos: random/NumPy. Métricas: SDK de Docker para Python.
-  Estadística: pandas/NumPy. Reportes: Jinja2 (HTML, PDF, CSV). Configuración
-  YAML y CLI. Entorno con Docker Compose, levantado con un solo comando.
-  Credenciales solo por variables de entorno, nunca en código ni en YAML.
+  FEATURES
+  A `esqueleto-cli-config`: esqueleto; modelo + Jinja2; validación; `Prueba`;
+    `Experimento`; CRUD `dueldb experiment create`, `list`, `show`, `update`, `delete`;
+    `dueldb validate`; RN09; SQLite/repo generated; `pydantic`, `click`, `PyYAML`,
+    Jinja2 solo en design; Feature A primero.
+  B `ejecucion-con-validacion`: change separado; motor simulado; Orquestador;
+    condición; ciclo RN05; compuerta RN06; discard + repeat; `Prueba` ejecutada;
+    activa RN09. Feature B segunda. Resto hoja de ruta de la tesis; no renumerar IDs.
+  Orden changes: A `esqueleto-cli-config`, B `ejecucion-con-validacion`; resto roadmap.
+  Fuera MVP resto; no `almacen-resultados`, `orquestador-repeticion-validacion` renombrados.
 
-  ORDEN DE CONSTRUCCIÓN DEL MVP (un change por ítem)
-  1 esqueleto-cli-config, 2 almacen-resultados, 3 gestor-entorno,
-  4 generador-datos, 5 interfaz-motores-ingesta, 6 orquestador-repeticion-validacion,
-  7 recolector-metricas, 8 escenarios-consulta-mixto, 9 analizador-estadistico,
-  10 reportes, 11 consulta-historicos.
-  Alcance MVP: una instancia por motor, de 2 a 3 escenarios. Fuera de alcance:
-  replicación, sharding, nube y optimización exhaustiva de cada motor.
+  ARQUITECTURA / STACK
+  Módulos responsabilidad única; interfaz común Ingesta y consulta; motores
+  PostgreSQL/MongoDB evaluados; almacén independiente; agregar motor/escenario
+  implementa interfaz sin núcleo (RNF05). Linux x86-64 + Docker compose en
+  producto; Feature A no requiere DB/Docker para validar. Python 3.12+;
+  `pyproject.toml`; `pytest`; YAML + CLI; Jinja2; no credenciales.
 
 rules:
   proposal:
-    - Indica qué RF, RN, RNF y CU de docs/propuesta.md cubre el change.
-    - Declara siempre qué queda fuera de alcance.
-    - Lista las preguntas abiertas en una sección propia; no las resuelvas tú.
-    - Mantén la propuesta bajo 500 palabras.
+    - Indica RF, RN, RNF, CU; Feature A/Feature B; RN09; decisiones cerradas.
+    - Declara fuera de alcance y conflictos con docs/propuesta o ADR sin editarlos.
+    - Máximo una página. Mantén proposal breve; no keyword lists.
+    - Lista todos los supuestos en una tabla propia para aprobación de una vez.
+    - No pidas confirmación de decisiones ya cerradas; no resuelvas silencio.
+    - Preguntas abiertas separadas; no inventes.
   specs:
-    - Cada requisito cita el ID (RF/RN/RNF) del que proviene.
-    - Cada requisito tiene al menos un escenario verificable y medible.
-    - Los umbrales numéricos se expresan como parámetros configurables con su
-      valor por defecto, nunca como valores fijos.
-    - Si el requisito afecta a ambos motores, especifica el comportamiento para
-      PostgreSQL y para MongoDB, y marca lo no equiparable (RN02).
+    - Cada requisito cita IDs RF/RN/RNF/CU; RN09 cuando aplica.
+    - Cada requisito tiene escenario verificable y medible.
+    - No nombras tecnologías; `click`, `pydantic`, `Jinja2`, `SQLite`, `PyYAML`,
+      `YAML`, `SQL`, `FastAPI`, `argparse`, `Typer`, `jsonschema` van en design.
+    - Máximo una página. `Escenario` reducido. Sin `mezcla`, sin `tamanioLote`.
+    - Mínimos `repeticiones=5`, `escenarios=1`, `motores=2`, `mínimo permitido repeticiones=5`,
+      `mínimo permitido repeticiones`, `mínimos`, `umbrales`, `límites positivos`.
+    - Números `repeticiones`, `motores`, `escenarios`, `clientesConcurrentes`, `semilla`,
+      `ramBytes`, `discoBytes`, duraciones, `umbralError`, `maxDescartes`, `intervaloMuestreo`
+      son configurables; defaults solo los declarados; no constantes; rangos verificables.
+    - Unidades `umbralError` 0-1; `umbralError=0.01`; segundos; `cpu`; `ramBytes`; `discoBytes`.
+    - Si afecta ambos motores, PostgreSQL + MongoDB y no equiparables RN02.
   design:
-    - Justifica cada decisión con un atributo de calidad o una regla (RN/RNF),
-      como en la sección 4.6 de la propuesta.
-    - Si tomas una decisión técnica relevante que no está en un ADR, propón uno
-      en docs/decisiones/ en lugar de decidirla en silencio.
-    - Describe los riesgos para la validez del experimento (sesgo de medición,
-      equidad, reproducibilidad).
-    - Respeta la arquitectura modular y la interfaz común de motores.
+    - Justifica decisiones con atributo de calidad o RN/RNF; riesgos validity.
+    - Tecnología solo aquí incluye `click`, `pydantic` v2 estricto, `PyYAML`, Jinja2,
+      SQLite, `safe_load`, `ConfigDict(strict=True)`, `model_validate(..., strict=True)`,
+      `Field(strict=True)`, `ValidationError`, `errors()`, `loc`, `msg`.
+    - Tipo `Literal["INGESTA","CONSULTA","MIXTO"]`; `Enum` rechaza raw string strict;
+      `Literal` acepta exactamente valores permitidos sin coerción. Evidencia Context7 + pydantic strict test.
+    - Validación `model_validate(..., strict=True)`, `ConfigDict(strict=True)`, `Field(strict=True)`;
+      `ValidationError.errors()`, `campo + motivo`, `campo`, `motivo`.
+    - Una página. Decisión técnica relevante no silenciosa; proponer ADR si hace falta
+      pero no editar docs/decisiones en change salvo autorización.
+    - Un solo paquete; tests; no `specs/NNN`. Conflictos reportados.
   tasks:
-    - Cada tarea cabe en un commit y no pasa de 2 horas.
-    - Cada tarea lista los IDs que implementa y las pruebas que la verifican.
-    - Para la lógica verificable (estadística, validación de pruebas, hash del
-      dataset, validación de configuración) escribe primero la prueba.
-    - Ordena las tareas de forma que el proyecto compile y sus pruebas pasen
-      después de cada una.
+    - Máximo 8 tareas; ordenadas; cada tarea cabe en commit; no >2h; proyecto pasa.
+    - Cada tarea solo `Objetivo`, `IDs`, `Pruebas`. IDs referencian RF/RN/RNF/CU/RN09.
+    - Una página. No pendientes ocultos.
+    - TDD solo validación y CRUD. Pruebas primero `campo + motivo`, no coerción,
+      `campo obligatorio ausente`, `mínimos`, `repeticiones`, `motores`, `escenarios`,
+      `limites`, `umbralError`, `maxDescartes`, `semilla`, `nombre`, `tipo`,
+      `clientesConcurrentes`, `duracionWarmup`, `duracionMedicion`, `timeoutOperacion`,
+      `intervaloMuestreo`, `mínimos`, `umbrales`.
+    - CRUD `Experimento` incluye `dueldb experiment create`, `list`, `show`, `update`, `delete`.
+      create/list/show/update/delete test-first; revalidación; no registro inválido;
+      original intacto; `id`; no mutación no autorizada.
+    - RN09 `Prueba` ejecutada/vinculada bloquea `update`, `delete`; no modificar/eliminar;
+      sin `Prueba`, permitir; create no afectado. `Prueba` repo CRUD test-first si incluida.
+    - No tests fijados como prueba de cumplimiento falsa; no shortcuts. Sin commit.
 
 operations:
   apply:
     guidance:
-      - Implementa una sola tarea a la vez y detente al terminar para que yo la revise.
-      - Referencia los IDs (RF/RN/RNF/CU) en docstrings y nombres de pruebas.
-      - Ejecuta las pruebas antes de marcar una tarea como hecha.
-      - Mantén el resumen final breve: qué cambió, qué pruebas pasaron y qué sigue.
-      - No modifiques docs/propuesta.md ni los ADR; si hace falta un cambio,
-        propónlo y espera mi aprobación.
+      - Una tarea; stops; references IDs in docstrings/pruebas; run tests before marking done.
+      - No tocar docs/propuesta.md ni docs/decisiones; conflictos requieren aprobación.
+      - No secrets; credenciales por env. No `specs/NNN`. No commit salvo usuario.
+      - Final breve.
   archive:
     guidance:
-      - Antes de archivar, verifica que cada requisito de la spec tiene
-        evidencia (prueba o verificación) y señala los que no.
-      - Resume el resultado del archivo e indica qué punto abierto quedó pendiente.
+      - Verifica evidencia por Requirement/Scenario; señala pendientes RN09/Feature B.
+      - Conflictos con docs/propuesta o ADR no se resuelven silenciosamente.
