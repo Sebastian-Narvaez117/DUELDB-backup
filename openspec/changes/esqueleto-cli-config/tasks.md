@@ -2,7 +2,7 @@
 
 ## Feature A — `esqueleto-cli-config`
 
-- [ ] **1.1 Esqueleto + código generado.**
+- [x] **1.1 Esqueleto + código generado.**
   **Objetivo.** Crear `src/dueldb`, `tests/`, ejemplos; `pyproject.toml`; CLI `dueldb`. Añadir `modelo/domain.yaml` + Jinja2; generar `Experimento`, `Prueba`, `Escenario`, `LimitesRecursos`, `MotorBD`, esquema SQLite y repos CRUD `Experimento`/`Prueba`. `Escenario`: `nombre`, `tipo`, `clientesConcurrentes`. Un solo paquete por responsabilidad.
   **IDs.** CU-01; RF01; RNF04; RNF05; Feature A.
   **Pruebas.** Importación; `dueldb --help`; regeneración determinista; schema/repo emitidos; SQLite vacía crea tablas; `pytest`; compilación. Sin código fuera de la tarea.
