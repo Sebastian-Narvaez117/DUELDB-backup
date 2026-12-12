@@ -24,7 +24,7 @@ Se usa **`click`** como framework de CLI. La dependencia, como las demás, se fi
 
 `click` se ocupa del parsing de la línea de comandos, ayuda, subcomandos, argumentos y salida. No convierte tipos por anotaciones ni reemplaza la validación estricta de ADR-008. `<experimento.yaml>` se lee con `PyYAML` + `yaml.safe_load`, sin `eval`, sin YAML tags ni secretos. No se acopla la CLI a PostgreSQL, MongoDB ni adaptadores concretos. Agregar un motor o escenario se hace implementando la interfaz común sin modificar el núcleo, no cambiando `click`.
 
-Los errores de configuración se presentan como **`campo + motivo`**, con `loc` + `msg`, sin valores inventados ni traceback. Un experimento válido se registra y muestra el plan motor × escenario × repetición; uno inválido no se registra. El flujo CU-01 2a permite corregir y reintentar. La salida válida y los errores usan `stderr` / `stdout` de forma consistente. Validar no requiere DB ni Docker.
+Los errores de configuración se presentan como **`campo + motivo`**, con `loc` + `msg`, sin valores inventados ni traceback. `dueldb validate` valida y muestra el plan motor × escenario × repetición SIN persistir; el registro lo hace `dueldb experiment create`; uno inválido no se registra. El flujo CU-01 2a permite corregir y reintentar. La salida válida y los errores usan `stderr` / `stdout` de forma consistente. Validar no requiere DB ni Docker.
 
 ## Alternativas descartadas
 
