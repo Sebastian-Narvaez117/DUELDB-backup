@@ -12,15 +12,47 @@ from dueldb.modelo_generado.entidades import Experimento
 
 CAMPO_ARCHIVO = "experimento.yaml"
 CAMPO_EXPERIMENTO = "experimento"
+CAMPO_ID = "id"
+MOTIVO_ID_NO_PERMITIDO = "no se permite; lo asigna el repositorio"
 PLAN_M_E_R = "motores × escenarios × repeticiones"
 SEPARADOR_CAMPO_MOTIVO = ": "
 
 
+class ValidacionCreacionExperimento(ValueError):
+    """Errores `campo + motivo`; no persiste; `validate` + `create`."""
+
+    def __init__(self, errores: list[str]) -> None:
+        self.errores = errores
+        super().__init__("\n".join(errores))
+
+
 def cargar_experimento_desde_yaml(archivo: Path) -> Experimento:
-    """Carga `yaml.safe_load` + `Experimento.model_validate(..., strict=True)`; no persiste."""
+    """Carga + valida `Experimento` sin `id`; `id` interno; `yaml.safe_load`; strict; `validate` + `create`."""
     contenido = archivo.read_text(encoding="utf-8")
     datos = yaml.safe_load(contenido)
-    return Experimento.model_validate(datos, strict=True)
+    errores: list[str] = []
+    datos_validar = datos
+
+    if isinstance(datos, dict):
+        if CAMPO_ID in datos:
+            errores.append(
+                f"{CAMPO_ID}{SEPARADOR_CAMPO_MOTIVO}{MOTIVO_ID_NO_PERMITIDO}"
+            )
+        datos_validar = dict(datos)
+        datos_validar.pop(CAMPO_ID, None)
+        datos_validar[CAMPO_ID] = 0  # `id` interno; repo lo reemplaza; no se persiste del YAML.
+
+    experimento: Experimento | None = None
+    try:
+        experimento = Experimento.model_validate(datos_validar, strict=True)
+    except ValidationError as exc:
+        errores.extend(renderizar_errores_validacion(exc))
+
+    if errores:
+        raise ValidacionCreacionExperimento(errores) from None
+    if experimento is None:  # pragma: no cover - `ValidationError` cubre este caso
+        raise ValidacionCreacionExperimento([f"{CAMPO_EXPERIMENTO}{SEPARADOR_CAMPO_MOTIVO}error"])
+    return experimento
 
 
 def renderizar_loc(loc: Any) -> str:
@@ -91,7 +123,10 @@ def renderizar_plan(experimento: Experimento) -> str:
 
 __all__ = [
     "CAMPO_ARCHIVO",
+    "CAMPO_ID",
+    "MOTIVO_ID_NO_PERMITIDO",
     "PLAN_M_E_R",
+    "ValidacionCreacionExperimento",
     "cargar_experimento_desde_yaml",
     "renderizar_errores_validacion",
     "renderizar_error_archivo",

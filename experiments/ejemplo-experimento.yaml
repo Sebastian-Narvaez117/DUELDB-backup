@@ -1,5 +1,4 @@
 # Ejemplo `Experimento` — CU-01; RF01; RNF04; Feature A. Sin secretos ni credenciales.
-id: 1
 nombre: Comparación PostgreSQL JSONB vs MongoDB
 descripcion: Experimento reproducible con recursos idénticos y sin credenciales.
 motores:

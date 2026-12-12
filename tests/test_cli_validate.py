@@ -171,13 +171,29 @@ def test_dueldb_validate_yaml_malformado_vs_schema_invalido(tmp_path: Path) -> N
 
 def test_dueldb_validate_rechaza_yaml_tags_sin_traceback_ni_eval(tmp_path: Path) -> None:
     """No YAML tags; no `eval`; `yaml.safe_load`; no efectos ocultos; no registra."""
-    contenido = _contenido_valido().replace("id: 1", "id: !no-permitido 1", 1)
+    contenido = _contenido_valido().replace(
+        "nombre: Comparación PostgreSQL JSONB vs MongoDB",
+        "nombre: !no-permitido Comparación PostgreSQL JSONB vs MongoDB",
+        1,
+    )
     archivo = _archivo(tmp_path, contenido, "tag.yaml")
 
     resultado = _invocar(["validate", str(archivo)])
 
     assert resultado.exit_code != 0
     assert ": " in resultado.output
+    _sin_traceback(resultado.output)
+
+
+def test_dueldb_validate_rechaza_id_campo_motivo_sin_traceback(tmp_path: Path) -> None:
+    """YAML de `Experimento` nunca lleva `id`; `id` lo asigna el repositorio; `campo + motivo`."""
+    contenido = "id: 1\n" + _contenido_valido()
+    archivo = _archivo(tmp_path, contenido, "con-id.yaml")
+
+    resultado = _invocar(["validate", str(archivo)])
+
+    assert resultado.exit_code != 0
+    assert "id: no se permite; lo asigna el repositorio" in resultado.output
     _sin_traceback(resultado.output)
 
 

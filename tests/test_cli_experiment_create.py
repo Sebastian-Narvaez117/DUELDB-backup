@@ -205,7 +205,7 @@ def test_experiment_create_id_en_yaml_rechazado_campo_desconocido_sin_registrar(
 
     assert resultado.exit_code != 0
     _campo_motivo(resultado.output, "id")
-    assert "Extra inputs are not permitted" in resultado.output
+    assert "id: no se permite; lo asigna el repositorio" in resultado.output
     assert creados == []
 
 
@@ -632,4 +632,41 @@ def test_experiment_create_no_acepta_mezcla_tamaniolimite_ni_campos_inventados_s
     assert resultado.exit_code != 0
     for campo in ("mezcla", "tamanioLote", "escenarios.0.mezcla", "escenarios.0.tamanioLote"):
         _campo_motivo(resultado.output, campo)
+    assert creados == []
+
+
+def test_ejemplo_real_valido_pasa_validate_y_create(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Archivo real `experiments/ejemplo-experimento.yaml`; sin `id`; `validate` + `create`; CU-01; RF01; RNF04."""
+    creados = _repo_falso(monkeypatch)
+    archivo = Path(__file__).resolve().parents[1] / "experiments" / "ejemplo-experimento.yaml"
+
+    resultado_validate = CliRunner().invoke(cli, ["validate", str(archivo)])
+    resultado_create = _invocar_create(archivo)
+
+    assert resultado_validate.exit_code == 0, resultado_validate.output
+    assert resultado_create.exit_code == 0, resultado_create.output
+    assert len(creados) == 1
+    assert "id: 123" in resultado_create.output
+    _sin_traceback(resultado_validate.output)
+    _sin_traceback(resultado_create.output)
+
+
+def test_ejemplo_real_invalido_falla_validate_y_create_solo_por_repeticiones(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Archivo real invalido; sin `id`; `repeticiones`; `validate` + `create`; no registra; `campo + motivo`."""
+    creados = _repo_falso(monkeypatch)
+    archivo = Path(__file__).resolve().parents[1] / "experiments" / "ejemplo-experimento-invalido.yaml"
+    motivo_esperado = "repeticiones: no puede ser menor que mínimos.repeticiones"
+
+    resultado_validate = CliRunner().invoke(cli, ["validate", str(archivo)])
+    resultado_create = _invocar_create(archivo)
+
+    for resultado in (resultado_validate, resultado_create):
+        assert resultado.exit_code != 0
+        salida = resultado.output.strip()
+        if salida.startswith("Error: "):
+            salida = salida.removeprefix("Error: ")
+        assert salida == motivo_esperado
+        _sin_traceback(resultado.output)
     assert creados == []

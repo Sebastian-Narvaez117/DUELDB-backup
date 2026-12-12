@@ -1,5 +1,4 @@
 # Ejemplo `Experimento` inválido — `repeticiones` inferior a `mínimos.repeticiones`; sin secretos ni credenciales.
-id: 1
 nombre: Comparación PostgreSQL JSONB vs MongoDB
 descripcion: Ejemplo inválido reproducible con recursos idénticos y sin credenciales.
 motores:

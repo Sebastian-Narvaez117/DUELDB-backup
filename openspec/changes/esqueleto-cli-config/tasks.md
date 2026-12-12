@@ -17,7 +17,7 @@
   **IDs.** CU-01; RF01; RNF04; RNF08; ADR-007; ADR-008.
   **Pruebas.** `dueldb validate`, `dueldb validate <experimento.yaml>`, `dueldb validate --help`, `dueldb --help`. Válido `exit 0`; inválido no-cero; YAML malformado vs schema; `campo + motivo`; `loc` + `msg`; `msg`; `loc`. Corregir + reintentar; no registrar inválido; `motores`, `escenarios`, `repeticiones`, `mínimos`; ejemplo válido + inválido sin secretos.
 
-- [ ] **1.4 `experiment create`.**
+- [x] **1.4 `experiment create`.**
   **Objetivo.** `dueldb experiment create <experimento.yaml>`. Leer + validar `Experimento`, persistir `Experimento`, `id` repo, preservar parámetros; rechazar inválido sin insertar; `campo + motivo`.
   **IDs.** CU-01; RF01; RNF04; RNF08; RN09.
   **Pruebas.** **TDD.** Pruebas CRUD + validación primero. Create válido; `id`; `nombre`; `descripcion`; `motores`; `escenarios`; `Escenario` `nombre`/`tipo`/`clientesConcurrentes`; `semilla`; duraciones; `limites`; `umbralError`; `maxDescartes`; `mínimos`; `umbrales`. Campo ausente; `tipo`; `mínimos`; rango; no registra; corregir + create. Repo `Experimento`. No `mezcla`. No `tamanioLote`. No secretos.
