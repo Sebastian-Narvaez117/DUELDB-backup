@@ -168,7 +168,7 @@ flowchart LR
 | Flujos alternativos | 1a. Faltan repeticiones: el sistema indica cuáles y no genera el reporte.<br>4a. Error de exportación: el sistema informa y permite elegir otro formato. |
 | Reglas | RN05, RN08 |
 
-> Los casos de uso CU-03 a CU-09 y CU-11 aparecen en el diagrama y en la tabla de requisitos, pero **no tienen especificación detallada** en el documento original. **RESUELTO (D7; sección 7 punto 7):** se especifican durante la fase de *spec* de cada funcionalidad, **cada uno en su feature spec** (`specs/NNN-nombre/spec.md`, aprobado antes de implementar; ver orden MVP en `AGENTS.md`).
+> Los casos de uso CU-03 a CU-09 y CU-11 aparecen en el diagrama y en la tabla de requisitos, pero **no tienen especificación detallada** en el documento original. **RESUELTO (D7; sección 7 punto 7):** se especifican durante la fase de *spec* de cada funcionalidad, **cada uno en su feature spec** (`openspec/changes/`, aprobado antes de implementar; ver orden MVP en `AGENTS.md`).
 
 ---
 
@@ -304,7 +304,7 @@ classDiagram
 |---|---|---|
 | Experimento | Comparación entre motores; concentra los parámetros de validez. | id, nombre, descripcion, duracionWarmup, semilla, repeticiones, limites (LimitesRecursos), duracionMedicion, timeoutOperacion, intervaloMuestreo |
 | LimitesRecursos | Límites idénticos por motor (RN01/RNF02). | cpu, ramBytes, discoBytes |
-| Escenario | Tipo de carga aplicada. | id, nombre, tipo (Tipo), clientesConcurrentes, mezcla, tamanioLote |
+| Escenario | Tipo de carga aplicada. | id, nombre, tipo (Tipo), clientesConcurrentes, mezcla (fuera del MVP (se definen en el change de escenarios)), tamanioLote (fuera del MVP (se definen en el change de escenarios)) |
 | MotorBD | Motor evaluado (PostgreSQL o MongoDB). | nombre, version |
 | Dataset | Eventos semiestructurados con semilla fija. | id, semilla, numEventos, tamanio (bytes, int64), hash |
 | Prueba | Ejecución individual de un escenario sobre un motor. | id, numRepeticion, fechaInicio, fechaFin, estado (Estado), parametros (JSON); relación con Escenario; relación con MotorBD |
@@ -504,7 +504,7 @@ Inconsistencias o vacíos que conviene resolver **antes** de que el agente imple
 4. **Acceso a Docker desde el Orquestador.** El Orquestador corre en contenedor pero crea contenedores de los motores: requiere acceso al socket de Docker del host (implicaciones de seguridad frente a RNF08). **RESUELTO** → [ADR-004](decisiones/ADR-004-acceso-docker.md) (Orquestador en contenedor + socket montado; excepción consciente a RNF08; mitigaciones: red aislada, usuario no root, sin secretos en imagen, credenciales por variables de entorno; Figura 4/§4.5 actualizados).
 5. **Definición concreta de escenarios.** Falta detallar el mix de operaciones, tamaño de lote, tipos de consulta (por campo, por rango, por contenido JSON) y esquema del evento sintético. **RESUELTO** → [ADR-005](decisiones/ADR-005-escenarios.md) (presets INGESTA/CONSULTA/MIXTO configurables en YAML; `Escenario` añade clientesConcurrentes/mezcla/tamanioLote; closed-loop MVP; **coordinated omission declarada**; MVP 2-3 + validador ≥1; detalles diferidos a specs `004`, `005`, `008`).
 6. **Equivalencia de durabilidad (RN02).** Falta fijar los parámetros exactos (p. ej., `fsync`/`synchronous_commit` en PostgreSQL frente a *write concern* y *journal* en MongoDB). **RESUELTO** → [ADR-006](decisiones/ADR-006-durabilidad-equivalente.md) (perfil estricto equivalente: PG `fsync=on`+`synchronous_commit=on`+`full_page_writes=on`; Mongo journaling + `{w:1, j:true}`; versiones pinneadas por **digest de imagen**; mapeo por query + no equiparables; **ADR posterior durante spec `003-gestor-entorno`** para índices/caché/compresión/read-concern; RN02 corregido).
-7. **CU-03 a CU-09 y CU-11** sin especificación detallada. **RESUELTO (D7)** → no requiere ADR propio; se cierra especificando **cada CU en su feature spec** (`specs/NNN-nombre/spec.md`, aprobado antes de implementar; ver orden MVP en `AGENTS.md` y nota §3.3). Los ADR-001 a ADR-006 cubren 7.1–7.6; los enlaces a las specs se completarán al crear `specs/`.
+7. **CU-03 a CU-09 y CU-11** sin especificación detallada. **RESUELTO (D7)** → no requiere ADR propio; se cierra especificando **cada CU en su feature spec** (`openspec/changes/`, aprobado antes de implementar; ver orden MVP en `AGENTS.md` y nota §3.3). Los ADR-001 a ADR-006 cubren 7.1–7.6; los enlaces a las specs se completarán al crear `specs/`.
 
 ---
 

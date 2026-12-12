@@ -12,7 +12,7 @@ La sección 7 señala que falta detallar el **mix de operaciones**, **tamaño de
 ## Decisión
 
 - **Presets configurables en YAML** (RNF05): **INGESTA**, **CONSULTA**, **MIXTO**. No se adopta YCSB tal cual; se toma como referencia [7]. MVP: **2-3 escenarios** (§1.4); el **validador acepta 1 o más** (D8).
-- **Escenario** (modelo §4.1, D9) añade: `clientesConcurrentes`, `mezcla`, `tamanioLote`. El resto (query set, batch, evento, etc.) se **cierra en las specs** (`spec.md` aprobado; AGENTS.md) — este ADR no inventa esos detalles.
+- **Escenario** (modelo §4.1, D9) del MVP tiene solo `nombre`, `tipo` y `clientesConcurrentes`; `mezcla` y `tamanioLote` se difieren al change de escenarios. El resto (query set, batch, evento, etc.) se **cierra en las specs** (`spec.md` aprobado; AGENTS.md) — este ADR no inventa esos detalles.
 - **Carga closed-loop en el MVP**: N clientes concurrentes (número configurable, RF06); cada cliente envía la siguiente operación al recibir la respuesta de la anterior; `multiprocessing` (psycopg + PyMongo).
 - **Limitación declarada: closed-loop NO corrige coordinated omission.** Si el motor se atasca, el cliente deja de enviar y la latencia se **subestima**; throughput baja a la vez; no se disimula. Esto es **asimétrico** entre motores posibles. Se reporta **achieved rate** + latencia; **open-loop a tasa fija queda como trabajo futuro** y se nota. No se afirma que el MVP mida "latencia bajo carga ofrecida constante".
 - **Detalles diferidos explícitamente** (no se resuelven aquí):
