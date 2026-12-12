@@ -7,7 +7,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic_core import PydanticCustomError
 
 TipoEscenario = Literal["INGESTA", "CONSULTA", "MIXTO"]
 EstadoPrueba = Literal["VALIDA", "DESCARTADA", "FALLIDA"]
@@ -16,15 +17,109 @@ EstadoPrueba = Literal["VALIDA", "DESCARTADA", "FALLIDA"]
 class _Base(BaseModel):
     """Base estricta inmutable; `ConfigDict(strict=True)`; no coerción."""
 
-    model_config = ConfigDict(strict=True, frozen=True)
+    model_config = ConfigDict(strict=True, frozen=True, extra="forbid")
+
+
+def _error_campo(loc: tuple[int | str, ...], motivo: str, valor: Any = None) -> dict[str, Any]:
+    """Error `campo + motivo`; `ValidationError.errors()`; `loc` + `msg`."""
+    return {
+        "type": PydanticCustomError("experimento_invalido", motivo),
+        "loc": loc,
+        "input": valor,
+    }
+
+
+def _es_entero(valor: Any) -> bool:
+    return type(valor) is int
+
+
+def _detalles_validacion(exc: ValidationError) -> list[dict[str, Any]]:
+    """Conserva `loc` + `msg`; no oculta errores; no `stack`; no secretos."""
+    errores: list[dict[str, Any]] = []
+    for error in exc.errors(include_url=False):
+        loc = tuple(error.get("loc", ()))
+        # `int|float` emite subrutas `int`/`float`; `campo + motivo` usa `campo`.
+        if len(loc) > 1 and loc[-1] in {"int", "float"}:
+            loc = loc[:-1]
+        detalle: dict[str, Any] = {
+            "type": error["type"],
+            "loc": loc,
+            "input": error.get("input"),
+        }
+        if error.get("ctx") is not None:
+            detalle["ctx"] = error["ctx"]
+        errores.append(detalle)
+    return errores
+
+
+def _errores_semanticos_datos(cls: type[Any], datos: Any) -> list[dict[str, Any]]:
+    """Cross-field checks propios sobre valores ya tipados; no pre-coerción."""
+    errores: list[dict[str, Any]] = []
+    if not isinstance(datos, dict):
+        return errores
+
+    mínimos = datos.get("mínimos")
+    if not isinstance(mínimos, dict):
+        return errores
+
+    mínimo_permitido_repeticiones = cls.model_fields["repeticiones"].default
+    if _es_entero(mínimo_permitido_repeticiones):
+        clave = "repeticiones"
+        if clave in mínimos:
+            valor_minimo = mínimos[clave]
+            if not _es_entero(valor_minimo):
+                errores.append(
+                    _error_campo(
+                        ("mínimos", clave),
+                        "debe ser un entero",
+                        valor_minimo,
+                    )
+                )
+            else:
+                if valor_minimo < mínimo_permitido_repeticiones:
+                    errores.append(
+                        _error_campo(
+                            ("mínimos", clave),
+                            "mínimo permitido repeticiones",
+                            valor_minimo,
+                        )
+                    )
+                repeticiones = datos.get("repeticiones", mínimo_permitido_repeticiones)
+                if _es_entero(repeticiones) and repeticiones < valor_minimo:
+                    errores.append(
+                        _error_campo(
+                            ("repeticiones",),
+                            "no puede ser menor que mínimos.repeticiones",
+                            repeticiones,
+                        )
+                    )
+
+    for clave, campo_lista in (("motores", "motores"), ("escenarios", "escenarios")):
+        if clave not in mínimos:
+            continue
+        valor_minimo = mínimos[clave]
+        if not _es_entero(valor_minimo):
+            errores.append(_error_campo(("mínimos", clave), "debe ser un entero", valor_minimo))
+            continue
+        valores = datos.get(campo_lista)
+        if isinstance(valores, list) and len(valores) < valor_minimo:
+            errores.append(
+                _error_campo(
+                    (campo_lista,),
+                    "no puede ser menor que mínimos." + clave,
+                    valores,
+                )
+            )
+
+    return errores
 
 
 class LimitesRecursos(_Base):
     """Límites idénticos por motor; `cpu`; `ramBytes`,`discoBytes`; RN01; RNF02."""
 
-    cpu: float = Field(strict=True)
-    ramBytes: int = Field(strict=True)
-    discoBytes: int = Field(strict=True)
+    cpu: float = Field(strict=True, gt=0)
+    ramBytes: int = Field(strict=True, gt=0)
+    discoBytes: int = Field(strict=True, gt=0)
 
 
 class MotorBD(_Base):
@@ -57,10 +152,26 @@ class Experimento(_Base):
     intervaloMuestreo: float = Field(strict=True)
     repeticiones: int = Field(strict=True, default=5)
     limites: LimitesRecursos = Field(strict=True)
-    umbralError: float = Field(strict=True)
+    umbralError: float = Field(strict=True, ge=0, le=1)
     maxDescartes: int = Field(strict=True)
     mínimos: dict[str, int | float] = Field(strict=True)
     umbrales: dict[str, int | float] = Field(strict=True)
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def validar_experimento(cls, datos: Any, handler: Any) -> Any:
+        """Validación estricta `model_validate(..., strict=True)`; `campo + motivo`; todos los errores."""
+        errores_base: list[dict[str, Any]] = []
+        try:
+            instancia = handler(datos)
+        except ValidationError as exc:
+            errores_base = _detalles_validacion(exc)
+            instancia = None
+
+        errores = errores_base + _errores_semanticos_datos(cls, datos)
+        if errores:
+            raise ValidationError.from_exception_data(cls.__name__, errores)  # type: ignore[arg-type]
+        return instancia
 
 
 class Prueba(_Base):
