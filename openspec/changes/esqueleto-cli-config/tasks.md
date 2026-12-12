@@ -13,7 +13,7 @@
   **Pruebas.** **TDD.** Pruebas primero. Válido; `Escenario` reducido; campos requeridos; `tipo`; `nombre`; `clientesConcurrentes`; `motores`; `escenarios`; `semilla`; `limites` `cpu`/`ramBytes`/`discoBytes`; `mínimos`; `umbrales`; `repeticiones`; `duracionWarmup`; `duracionMedicion`; `timeoutOperacion`; `intervaloMuestreo`; `umbralError`; `maxDescartes`; rango; `mínimos`, `umbrales`, `mínimo permitido repeticiones`, `repeticiones` mínimo; `umbralError=0.01`; `intervaloMuestreo=1`; `maxDescartes=3`; `repeticiones=5`; no `umbralError=1%`; `1 % = 0.01`; `ramBytes`, `discoBytes`, `cpu`, `ramBytes`, `discoBytes`, `cpu`, `ramBytes`, `discoBytes`. No `mezcla`. No `tamanioLote`. No secretos.
 
 - [ ] **1.3 CLI `dueldb validate`.**
-  **Objetivo.** `dueldb validate <experimento.yaml>`; `click`; carga `safe_load`; validar + registrar; salida `campo + motivo`; plan `motores × escenarios × repetición`, conteo M×E×R; no ejecutar; no incluir descartadas; no `eval`; no YAML tags; no traceback; salida `stderr`/`stdout`.
+  **Objetivo.** `dueldb validate <experimento.yaml>`; `click`; carga `safe_load`; valida y muestra el plan, sin persistir; salida `campo + motivo`; plan `motores × escenarios × repetición`, conteo M×E×R; no ejecutar; no incluir descartadas; no `eval`; no YAML tags; no traceback; salida `stderr`/`stdout`.
   **IDs.** CU-01; RF01; RNF04; RNF08; ADR-007; ADR-008.
   **Pruebas.** `dueldb validate`, `dueldb validate <experimento.yaml>`, `dueldb validate --help`, `dueldb --help`. Válido `exit 0`; inválido no-cero; YAML malformado vs schema; `campo + motivo`; `loc` + `msg`; `msg`; `loc`. Corregir + reintentar; no registrar inválido; `motores`, `escenarios`, `repeticiones`, `mínimos`; ejemplo válido + inválido sin secretos.
 
