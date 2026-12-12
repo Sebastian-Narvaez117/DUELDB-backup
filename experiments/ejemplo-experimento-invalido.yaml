@@ -1,0 +1,39 @@
+# Ejemplo `Experimento` inválido — `repeticiones` inferior a `mínimos.repeticiones`; sin secretos ni credenciales.
+id: 1
+nombre: Comparación PostgreSQL JSONB vs MongoDB
+descripcion: Ejemplo inválido reproducible con recursos idénticos y sin credenciales.
+motores:
+  - nombre: PostgreSQL
+    version: "17.4"
+  - nombre: MongoDB
+    version: "8.0.4"
+escenarios:
+  - nombre: ingesta-eventos
+    tipo: INGESTA
+    clientesConcurrentes: 4
+  - nombre: consulta-json
+    tipo: CONSULTA
+    clientesConcurrentes: 4
+  - nombre: mixto-eventos
+    tipo: MIXTO
+    clientesConcurrentes: 4
+semilla: 42
+duracionWarmup: 5.0
+duracionMedicion: 30.0
+timeoutOperacion: 10.0
+intervaloMuestreo: 1.0
+repeticiones: 4
+limites:
+  cpu: 2.0
+  ramBytes: 2147483648
+  discoBytes: 10737418240
+umbralError: 0.01
+maxDescartes: 3
+mínimos:
+  repeticiones: 5
+  motores: 2
+  escenarios: 1
+umbrales:
+  umbralError: 0.01
+  maxDescartes: 3
+  intervaloMuestreo: 1
