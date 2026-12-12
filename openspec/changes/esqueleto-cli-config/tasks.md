@@ -22,7 +22,7 @@
   **IDs.** CU-01; RF01; RNF04; RNF08; RN09.
   **Pruebas.** **TDD.** Pruebas CRUD + validación primero. Create válido; `id`; `nombre`; `descripcion`; `motores`; `escenarios`; `Escenario` `nombre`/`tipo`/`clientesConcurrentes`; `semilla`; duraciones; `limites`; `umbralError`; `maxDescartes`; `mínimos`; `umbrales`. Campo ausente; `tipo`; `mínimos`; rango; no registra; corregir + create. Repo `Experimento`. No `mezcla`. No `tamanioLote`. No secretos.
 
-- [ ] **1.5 `experiment list/show`.**
+- [x] **1.5 `experiment list/show`.**
   **Objetivo.** `dueldb experiment list`; `dueldb experiment show <id>`. Lista estable por `id`; `show` por `id`; `id` inexistente rechaza `campo + motivo`; no mutaciones.
   **IDs.** CU-01; RF01; RNF04; RNF08.
   **Pruebas.** **TDD.** Pruebas CRUD primero. Lista vacía; uno; varios; `id`, `nombre`, `descripcion`, `motores`, `escenarios`, `semilla`, `limites`, `mínimos`, `umbrales`, `repeticiones`, `umbralError`, `maxDescartes`, duraciones. `Escenario`. `show` existente; `show` inexistente; `list` no registra; `show` no altera.

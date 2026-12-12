@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 from pathlib import Path
@@ -12,6 +13,7 @@ import yaml
 from dueldb.almacen.repositorio import ExperimentoRepo, crear_esquema
 from dueldb.configuracion import (
     CAMPO_ARCHIVO,
+    CAMPO_ID,
     ValidacionCreacionExperimento,
     cargar_experimento_desde_yaml,
     renderizar_error_archivo,
@@ -19,10 +21,48 @@ from dueldb.configuracion import (
     renderizar_error_yaml,
     renderizar_plan,
 )
+from dueldb.modelo_generado.entidades import Experimento
 
 DUELDB_DB = "DUELDB_DB"
 DUELDB_DB_DEFAULT = "dueldb.sqlite3"
 CAMPO_DB = DUELDB_DB
+
+
+def _renderizar_experimento_json(experimento: Experimento) -> str:
+    """Renderiza `Experimento`; campos + `Escenario`; `id`,`nombre`,`descripcion`,`motores`,`escenarios`,`limites`,`mínimos`,`umbrales`."""
+    return json.dumps(experimento.model_dump(mode="json"), ensure_ascii=False, sort_keys=True)
+
+
+def _renderizar_lista_json(experimentos: list[Experimento]) -> str:
+    """Renderiza lista estable por `id`; no mutaciones; `motores`; `repeticiones`; `umbralError`; `maxDescartes`; duraciones."""
+    return json.dumps(
+        [experimento.model_dump(mode="json") for experimento in experimentos],
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+
+
+def _conectar_solo_lectura() -> sqlite3.Connection | None:
+    """Conecta `DUELDB_DB` `mode=ro`; no crea la base; no `crear_esquema`; no mutaciones. `DUELDB_DB_DEFAULT`."""
+    db_path = Path(os.environ.get(DUELDB_DB, DUELDB_DB_DEFAULT)).expanduser()
+    if not db_path.exists():
+        return None
+    uri = f"{db_path.resolve().as_uri()}?mode=ro"
+    return sqlite3.connect(uri, uri=True)
+
+
+def _tabla_experimentos_existe(conn: sqlite3.Connection) -> bool:
+    """Base vacía sin esquema; no crea tablas; `ExperimentoRepo` sobre `experimentos` si existe."""
+    fila = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1",
+        ("experimentos",),
+    ).fetchone()
+    return fila is not None
+
+
+def _error_db(exc: sqlite3.Error | OSError) -> click.ClickException:
+    motivo = str(exc) or exc.__class__.__name__
+    return click.ClickException(f"{CAMPO_DB}: {motivo}")
 
 
 @click.group(name="dueldb")
@@ -93,6 +133,48 @@ def experiment_create(experimento_yaml: str | None) -> None:
             conn.close()
 
     click.echo(f"id: {creado.id}")
+
+
+@experiment.command(name="list")
+def experiment_list() -> None:
+    """Lista `Experimento` estable por `id`; no registra; no mutaciones; base vacía. CU-01; RF01; RNF04; RNF08."""
+    conn: sqlite3.Connection | None = None
+    experimentos: list[Experimento] = []
+    try:
+        conn = _conectar_solo_lectura()
+        if conn is not None and _tabla_experimentos_existe(conn):
+            experimentos = ExperimentoRepo(conn).list()
+    except (sqlite3.Error, OSError) as exc:
+        raise _error_db(exc) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+    click.echo(_renderizar_lista_json(experimentos))
+
+
+@experiment.command(name="show")
+@click.argument("id_experimento", metavar="<id>", type=int)
+def experiment_show(id_experimento: int) -> None:
+    """Muestra `Experimento` por `id`; `id` inexistente rechaza `id` + motivo; no altera. CU-01; RF01; RNF04; RNF08."""
+    conn: sqlite3.Connection | None = None
+    experimento: Experimento | None = None
+    try:
+        conn = _conectar_solo_lectura()
+        if conn is not None and _tabla_experimentos_existe(conn):
+            experimento = ExperimentoRepo(conn).get(id_experimento)
+    except (sqlite3.Error, OSError) as exc:
+        raise _error_db(exc) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+    if experimento is None:
+        raise click.ClickException(
+            f"{CAMPO_ID}: no existe un Experimento con id={id_experimento}"
+        ) from None
+
+    click.echo(_renderizar_experimento_json(experimento))
 
 
 __all__ = ["cli"]
