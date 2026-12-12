@@ -29,7 +29,7 @@ def cli() -> None:
 def validate(experimento_yaml: str | None) -> None:
     """Valida un `Experimento` YAML y muestra el plan, sin persistir. CU-01; RF01; RNF04."""
     if experimento_yaml is None:
-        raise click.ClickException(f"{CAMPO_ARCHIVO} + campo obligatorio ausente") from None
+        raise click.ClickException(f"{CAMPO_ARCHIVO}: campo obligatorio ausente") from None
 
     archivo = Path(experimento_yaml)
 

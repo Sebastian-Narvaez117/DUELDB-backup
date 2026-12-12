@@ -37,7 +37,7 @@ def _sin_traceback(salida: str) -> None:
 
 def _campo_motivo(salida: str, campo: str) -> None:
     """Canonical `campo + motivo`; `loc` + `msg`; `loc` con puntos."""
-    marcador = f"{campo} + "
+    marcador = f"{campo}: "
     assert campo in salida
     assert marcador in salida
     motivo = salida.split(marcador, 1)[1].splitlines()[0].strip()
@@ -89,7 +89,7 @@ def test_dueldb_validate_sin_argumento_rechaza_campo_motivo_sin_traceback() -> N
 
     assert resultado.exit_code != 0
     assert resultado.output.strip()
-    assert " + " in resultado.output
+    assert ": " in resultado.output
     assert "experimento" in resultado.output.lower()
     _sin_traceback(resultado.output)
 
@@ -107,6 +107,14 @@ def test_dueldb_validate_experimento_valido_exit_0_plan_m_e_r() -> None:
     assert "repeticiones" in salida
     assert "2 × 3 × 5" in salida
     assert "30" in salida
+    lineas_motor_escenario = [linea for linea in salida.splitlines() if linea.startswith("motor=")]
+    assert len(lineas_motor_escenario) == 2 * 3
+    assert "motor=PostgreSQL; escenario=ingesta-eventos; repeticiones=5" in lineas_motor_escenario
+    assert "motor=PostgreSQL; escenario=consulta-json; repeticiones=5" in lineas_motor_escenario
+    assert "motor=PostgreSQL; escenario=mixto-eventos; repeticiones=5" in lineas_motor_escenario
+    assert "motor=MongoDB; escenario=ingesta-eventos; repeticiones=5" in lineas_motor_escenario
+    assert "motor=MongoDB; escenario=consulta-json; repeticiones=5" in lineas_motor_escenario
+    assert "motor=MongoDB; escenario=mixto-eventos; repeticiones=5" in lineas_motor_escenario
     assert "33" not in salida
     assert "24" not in salida
     assert "descartada" not in salida.lower()
@@ -125,7 +133,7 @@ def test_dueldb_validate_experimento_invalido_rechaza_campo_motivo_sin_traceback
     salida = resultado.output
     assert salida.strip()
     _campo_motivo(salida, "repeticiones")
-    assert "repeticiones + no puede ser menor que mínimos.repeticiones" in salida
+    assert "repeticiones: no puede ser menor que mínimos.repeticiones" in salida
     assert "= 24" not in salida
     assert "24" not in salida
     assert "registrado" not in salida.lower()
@@ -140,7 +148,7 @@ def test_dueldb_validate_yaml_malformado_distingue_error_yaml_sin_traceback(tmp_
 
     assert resultado.exit_code != 0
     assert resultado.output.strip()
-    assert " + " in resultado.output
+    assert ": " in resultado.output
     assert "Input should be" not in resultado.output
     _sin_traceback(resultado.output)
 
@@ -156,7 +164,7 @@ def test_dueldb_validate_yaml_malformado_vs_schema_invalido(tmp_path: Path) -> N
     assert resultado_malformado.exit_code != 0
     assert resultado_invalido.exit_code != 0
     assert resultado_malformado.output != resultado_invalido.output
-    assert "repeticiones + no puede ser menor que mínimos.repeticiones" in resultado_invalido.output
+    assert "repeticiones: no puede ser menor que mínimos.repeticiones" in resultado_invalido.output
     _sin_traceback(resultado_malformado.output)
     _sin_traceback(resultado_invalido.output)
 
@@ -169,7 +177,7 @@ def test_dueldb_validate_rechaza_yaml_tags_sin_traceback_ni_eval(tmp_path: Path)
     resultado = _invocar(["validate", str(archivo)])
 
     assert resultado.exit_code != 0
-    assert " + " in resultado.output
+    assert ": " in resultado.output
     _sin_traceback(resultado.output)
 
 
@@ -181,7 +189,7 @@ def test_dueldb_validate_campo_obligatorio_ausente_loc_msg(tmp_path: Path) -> No
     resultado = _invocar(["validate", str(archivo)])
 
     assert resultado.exit_code != 0
-    assert "nombre + Field required" in resultado.output
+    assert "nombre: Field required" in resultado.output
     _sin_traceback(resultado.output)
 
 
@@ -194,7 +202,7 @@ def test_dueldb_validate_loc_dot_renderiza_rutas_nested_y_msg_no_se_oculta(tmp_p
 
     assert resultado.exit_code != 0
     assert (
-        "escenarios.0.tipo + Input should be 'INGESTA', 'CONSULTA' or 'MIXTO'"
+        "escenarios.0.tipo: Input should be 'INGESTA', 'CONSULTA' or 'MIXTO'"
         in resultado.output
     )
     _sin_traceback(resultado.output)
@@ -215,10 +223,10 @@ def test_dueldb_validate_agrega_todos_los_errores_con_loc_y_msg(tmp_path: Path) 
     salida = resultado.output
     for campo in ("nombre", "repeticiones", "umbralError", "escenarios.0.tipo"):
         _campo_motivo(salida, campo)
-    assert "nombre + Field required" in salida
-    assert "repeticiones + no puede ser menor que mínimos.repeticiones" in salida
-    assert "umbralError + Input should be less than or equal to 1" in salida
-    assert "escenarios.0.tipo + Input should be 'INGESTA', 'CONSULTA' or 'MIXTO'" in salida
+    assert "nombre: Field required" in salida
+    assert "repeticiones: no puede ser menor que mínimos.repeticiones" in salida
+    assert "umbralError: Input should be less than or equal to 1" in salida
+    assert "escenarios.0.tipo: Input should be 'INGESTA', 'CONSULTA' or 'MIXTO'" in salida
     _sin_traceback(salida)
 
 
@@ -246,13 +254,13 @@ def test_dueldb_validate_campos_minimos_motores_escenarios_repeticiones(campo: s
     assert resultado.exit_code != 0
     salida = resultado.output
     if campo == "motores":
-        assert "motores + no puede ser menor que mínimos.motores" in salida
+        assert "motores: no puede ser menor que mínimos.motores" in salida
     elif campo == "escenarios":
-        assert "escenarios + no puede ser menor que mínimos.escenarios" in salida
+        assert "escenarios: no puede ser menor que mínimos.escenarios" in salida
     elif campo == "repeticiones":
-        assert "repeticiones + no puede ser menor que mínimos.repeticiones" in salida
+        assert "repeticiones: no puede ser menor que mínimos.repeticiones" in salida
     elif campo == "mínimos":
-        assert "mínimos.repeticiones + mínimo permitido repeticiones" in salida
+        assert "mínimos.repeticiones: mínimo permitido repeticiones" in salida
     _sin_traceback(salida)
 
 
