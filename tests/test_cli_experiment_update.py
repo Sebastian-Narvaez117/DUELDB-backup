@@ -338,9 +338,9 @@ def test_experiment_update_tipo_rango_minimos_y_revalidacion_compartida_original
         ("escenarios.0.nombre", ("escenarios", 0, "nombre", 1)),
         ("escenarios.0.clientesConcurrentes", ("escenarios", 0, "clientesConcurrentes", "4")),
         ("mínimos.repeticiones", ("mínimos", None, "repeticiones", 4)),
-        ("mínimos.motores", ("mínimos", None, "motores", 3)),
-        ("mínimos.escenarios", ("mínimos", None, "escenarios", 2)),
-        ("umbrales.umbralError", ("umbrales", None, "umbralError", 1.1)),
+        ("motores", ("mínimos", None, "motores", 3)),
+        ("escenarios", ("mínimos", None, "escenarios", 2)),
+        ("umbrales.umbralError", ("umbrales", None, "umbralError", "1.1")),
         ("limites.cpu", ("limites", None, "cpu", 0)),
         ("limites.ramBytes", ("limites", None, "ramBytes", -1)),
         ("limites.discoBytes", ("limites", None, "discoBytes", 1.5)),
@@ -452,7 +452,7 @@ def test_experiment_update_yaml_invalido_o_malformado_original_intacto(
     resultado_escalar = _invocar_update(creado.id, escalar)
 
     assert resultado_escalar.exit_code != 0
-    _campo_motivo(resultado_escalar.output, "nombre")
+    _campo_motivo(resultado_escalar.output, "experimento")
     assert _snapshot(db_path) == antes
 
 

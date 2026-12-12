@@ -10,7 +10,7 @@ from pathlib import Path
 import click
 import yaml
 
-from dueldb.almacen.repositorio import ExperimentoRepo, crear_esquema
+from dueldb.almacen.repositorio import ExperimentoRepo, PruebaRepo, crear_esquema
 from dueldb.configuracion import (
     CAMPO_ARCHIVO,
     CAMPO_ID,
@@ -26,6 +26,9 @@ from dueldb.modelo_generado.entidades import Experimento
 DUELDB_DB = "DUELDB_DB"
 DUELDB_DB_DEFAULT = "dueldb.sqlite3"
 CAMPO_DB = DUELDB_DB
+
+MOTIVO_ID_INEXISTENTE = "no existe un Experimento con id={id_experimento}"
+MOTIVO_RN09_UPDATE = "RN09: experimento con pruebas no se puede modificar"
 
 
 def _renderizar_experimento_json(experimento: Experimento) -> str:
@@ -175,6 +178,86 @@ def experiment_show(id_experimento: int) -> None:
         ) from None
 
     click.echo(_renderizar_experimento_json(experimento))
+
+
+def _motivo_id_inexistente(id_experimento: int) -> str:
+    return MOTIVO_ID_INEXISTENTE.format(id_experimento=id_experimento)
+
+
+def _mensaje_rn09_update() -> str:
+    return f"{CAMPO_ID}: {MOTIVO_RN09_UPDATE}"
+
+
+def _rollback_seguro(conn: sqlite3.Connection) -> None:
+    try:
+        conn.rollback()
+    except sqlite3.Error:
+        pass
+
+
+@experiment.command(name="update")
+@click.argument("id_experimento", metavar="<id>", type=int)
+@click.argument("experimento_yaml", required=False, metavar="experimento.yaml")
+def experiment_update(id_experimento: int, experimento_yaml: str | None) -> None:
+    """Reemplaza `Experimento` por `<experimento.yaml>`; `id` inmutable; revalida; RN09. CU-01; RF01; RNF04; RN09."""
+    if experimento_yaml is None:
+        raise click.ClickException(f"{CAMPO_ARCHIVO}: campo obligatorio ausente") from None
+
+    archivo = Path(experimento_yaml)
+
+    try:
+        experimento = cargar_experimento_desde_yaml(archivo)
+    except ValidacionCreacionExperimento as exc:
+        raise click.ClickException("\n".join(exc.errores)) from None
+    except yaml.YAMLError as exc:
+        raise click.ClickException(renderizar_error_yaml(exc)) from None
+    except OSError as exc:
+        raise click.ClickException(renderizar_error_archivo(exc)) from None
+    except UnicodeDecodeError as exc:
+        raise click.ClickException(renderizar_error_codificacion(exc)) from None
+
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = sqlite3.connect(os.environ.get(DUELDB_DB, DUELDB_DB_DEFAULT))
+        conn.execute("PRAGMA foreign_keys = ON")
+        crear_esquema(conn)
+        conn.execute("BEGIN IMMEDIATE")
+
+        repo_experimento = ExperimentoRepo(conn)
+        if repo_experimento.get(id_experimento) is None:
+            raise click.ClickException(
+                f"{CAMPO_ID}: {_motivo_id_inexistente(id_experimento)}"
+            ) from None
+
+        if PruebaRepo(conn).exists_by_experimento(id_experimento):
+            raise click.ClickException(_mensaje_rn09_update()) from None
+
+        experimento_actualizado = experimento.model_copy(update={CAMPO_ID: id_experimento})
+        if repo_experimento.update(experimento_actualizado) is None:
+            raise click.ClickException(
+                f"{CAMPO_ID}: {_motivo_id_inexistente(id_experimento)}"
+            ) from None
+
+        conn.commit()
+    except click.ClickException:
+        if conn is not None:
+            _rollback_seguro(conn)
+        raise
+    except sqlite3.IntegrityError as exc:
+        if conn is not None:
+            _rollback_seguro(conn)
+        if "RN09" in str(exc):
+            raise click.ClickException(_mensaje_rn09_update()) from None
+        raise _error_db(exc) from None
+    except (sqlite3.Error, OSError) as exc:
+        if conn is not None:
+            _rollback_seguro(conn)
+        raise _error_db(exc) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+    click.echo(f"{CAMPO_ID}: {id_experimento}")
 
 
 __all__ = ["cli"]

@@ -27,7 +27,7 @@
   **IDs.** CU-01; RF01; RNF04; RNF08.
   **Pruebas.** **TDD.** Pruebas CRUD primero. Lista vacía; uno; varios; `id`, `nombre`, `descripcion`, `motores`, `escenarios`, `semilla`, `limites`, `mínimos`, `umbrales`, `repeticiones`, `umbralError`, `maxDescartes`, duraciones. `Escenario`. `show` existente; `show` inexistente; `list` no registra; `show` no altera.
 
-- [ ] **1.6 `experiment update` + RN09.**
+- [x] **1.6 `experiment update` + RN09.**
   **Objetivo.** `dueldb experiment update <id> <experimento.yaml>`. Reemplazo completo; revalidación; `id` inmutable; original intacto si inválido; `id` inexistente rechaza. **RN09:** `Prueba` ejecutada vinculada bloquea cualquier `update`; sin `Prueba`, permite.
   **IDs.** CU-01; RF01; RNF04; RNF08; RN09.
   **Pruebas.** **TDD.** Pruebas CRUD + RN09 primero. Update válido; `nombre`; `descripcion`; `motores`; `escenarios`; `semilla`; `limites`; `mínimos`; `umbrales`; `repeticiones`; `umbralError`; `maxDescartes`; duraciones; `tipo`. Invalid type; rango; `mínimos`; `campo obligatorio ausente`; no original change. `Prueba` vinculada rechaza + `Experimento`, `Prueba` idénticos; sin `Prueba` permite. `id`, `Prueba`.
