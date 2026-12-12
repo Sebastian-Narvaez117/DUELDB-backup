@@ -37,11 +37,11 @@ Unidades `cpu` núcleos; `ramBytes`, `discoBytes` int bytes; duraciones s; `umbr
 - **THEN** se acepta `motores==2`, `escenarios==1`, `repeticiones=5`, `umbralError=0.01`, `intervaloMuestreo=1`, `maxDescartes=3`, `motores` con 2, `escenarios` con 1; se rechaza `motores` con menos de dos, `escenarios` con 0, `repeticiones` por debajo del `mínimo permitido repeticiones`, `limites <= 0`, `umbralError=1%`, `umbralError=1.1`, `umbralError=-0.1`
 
 ### Requirement: CLI `dueldb validate`, `dueldb experiment` CRUD
-El sistema SHALL exponer `dueldb validate <experimento.yaml>`. Válido registra; `motores × escenarios × repeticiones`, conteo M×E×R; no ejecuta ni incluye descartadas. CLI `dueldb experiment create`, `list`, `show`, `update`, `delete`. `create`, `update` reciben `<experimento.yaml>`. `id` inexistente rechaza; `id` inmutable. `update` reemplaza + revalida; `delete` elimina. Invalidación no registra/no altera original. Errores `campo + motivo`. [CU-01, RF01, RNF04, RNF08]
+El sistema SHALL exponer `dueldb validate <experimento.yaml>`. Valida y muestra el plan, sin persistir; `motores × escenarios × repeticiones`, conteo M×E×R; no ejecuta ni incluye descartadas. CLI `dueldb experiment create`, `list`, `show`, `update`, `delete`. `create`, `update` reciben `<experimento.yaml>`. `id` inexistente rechaza; `id` inmutable. `update` reemplaza + revalida; `delete` elimina. Invalidación no registra/no altera original. Errores `campo + motivo`. [CU-01, RF01, RNF04, RNF08]
 
 #### Scenario: CLI `validate`, `experiment`
 - **WHEN** `dueldb validate <experimento.yaml>`, `create`, `list`, `show`, `update`, `delete`, `dueldb experiment create`, `dueldb experiment list`, `dueldb experiment show`, `dueldb experiment update`, `dueldb experiment delete`
-- **THEN** válido registra/muestra/lista/actualiza/elimina; inválido rechaza `campo + motivo`; `id`, parámetros, `list`, `show` reflejan persistencia
+- **THEN** válido valida y muestra el plan, sin persistir; muestra, lista, actualiza o elimina; inválido rechaza `campo + motivo`; `id`, parámetros, `list`, `show` reflejan persistencia
 
 ### Requirement: RN09 experimentos con pruebas ejecutadas son inmutables
 El sistema SHALL impedir `update`, `delete` de `Experimento` si existe al menos un `Prueba` ejecutada vinculada. No se modifica ningún campo ni se elimina; `Prueba`, `Experimento` permanecen. Error `campo + motivo`. `create`, `list`, `show` no bloqueados. Sin `Prueba`, `update`, `delete` permitidos. [RN09; CU-01; RNF04]

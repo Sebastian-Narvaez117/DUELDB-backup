@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dueldb"
+version = "0.1.0"
+description = "Banco de pruebas reproducible DuelDB; Feature A `esqueleto-cli-config`."
+readme = "docs/propuesta.md"
+requires-python = ">=3.12"
+dependencies = [
+    "click==8.5.1",
+    "Jinja2==3.1.6",
+    "pydantic==2.14.4",
+    "PyYAML==6.0.4",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+dueldb = "dueldb.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dueldb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,64 @@
+# Modelo declarativo DuelDB — Feature A; CU-01; RF01; RNF04; RNF05.
+# `Escenario` reducido; no se inventan campos.
+paquete: dueldb
+
+entidades:
+  - Experimento
+  - Prueba
+  - Escenario
+  - LimitesRecursos
+  - MotorBD
+
+repositorios:
+  - Experimento
+  - Prueba
+
+tipo_escenario:
+  - INGESTA
+  - CONSULTA
+  - MIXTO
+
+campos_escenario:
+  - nombre
+  - tipo
+  - clientesConcurrentes
+
+campos_limites:
+  - cpu
+  - ramBytes
+  - discoBytes
+
+campos_motor:
+  - nombre
+  - version
+
+campos_experimento:
+  - id
+  - nombre
+  - descripcion
+  - motores
+  - escenarios
+  - semilla
+  - duracionWarmup
+  - duracionMedicion
+  - timeoutOperacion
+  - intervaloMuestreo
+  - repeticiones
+  - limites
+  - umbralError
+  - maxDescartes
+  - mínimos
+  - umbrales
+
+campos_prueba:
+  - id
+  - experimentoId
+  - numRepeticion
+  - fechaInicio
+  - fechaFin
+  - estado
+  - parametros
+
+tablas:
+  experimento: experimentos
+  prueba: pruebas
