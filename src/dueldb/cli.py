@@ -29,6 +29,7 @@ CAMPO_DB = DUELDB_DB
 
 MOTIVO_ID_INEXISTENTE = "no existe un Experimento con id={id_experimento}"
 MOTIVO_RN09_UPDATE = "RN09: experimento con pruebas no se puede modificar"
+MOTIVO_RN09_DELETE = "RN09: experimento con pruebas no se puede eliminar"
 
 
 def _renderizar_experimento_json(experimento: Experimento) -> str:
@@ -188,6 +189,10 @@ def _mensaje_rn09_update() -> str:
     return f"{CAMPO_ID}: {MOTIVO_RN09_UPDATE}"
 
 
+def _mensaje_rn09_delete() -> str:
+    return f"{CAMPO_ID}: {MOTIVO_RN09_DELETE}"
+
+
 def _rollback_seguro(conn: sqlite3.Connection) -> None:
     try:
         conn.rollback()
@@ -248,6 +253,55 @@ def experiment_update(id_experimento: int, experimento_yaml: str | None) -> None
             _rollback_seguro(conn)
         if "RN09" in str(exc):
             raise click.ClickException(_mensaje_rn09_update()) from None
+        raise _error_db(exc) from None
+    except (sqlite3.Error, OSError) as exc:
+        if conn is not None:
+            _rollback_seguro(conn)
+        raise _error_db(exc) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+    click.echo(f"{CAMPO_ID}: {id_experimento}")
+
+
+@experiment.command(name="delete")
+@click.argument("id_experimento", metavar="<id>", type=int)
+def experiment_delete(id_experimento: int) -> None:
+    """Elimina `Experimento` por `id`; RN09 si existe `Prueba` vinculada. CU-01; RF01; RNF04; RNF08; RN09."""
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = sqlite3.connect(os.environ.get(DUELDB_DB, DUELDB_DB_DEFAULT))
+        conn.execute("PRAGMA foreign_keys = ON")
+        crear_esquema(conn)
+        conn.execute("BEGIN IMMEDIATE")
+
+        repo_experimento = ExperimentoRepo(conn)
+        if repo_experimento.get(id_experimento) is None:
+            raise click.ClickException(
+                f"{CAMPO_ID}: {_motivo_id_inexistente(id_experimento)}"
+            ) from None
+
+        if PruebaRepo(conn).exists_by_experimento(id_experimento):
+            raise click.ClickException(_mensaje_rn09_delete()) from None
+
+        if not repo_experimento.delete(id_experimento):
+            raise click.ClickException(
+                f"{CAMPO_ID}: {_motivo_id_inexistente(id_experimento)}"
+            ) from None
+
+        conn.commit()
+    except click.ClickException:
+        if conn is not None:
+            _rollback_seguro(conn)
+        raise
+    except sqlite3.IntegrityError as exc:
+        if conn is not None:
+            _rollback_seguro(conn)
+        if "RN09" in str(exc):
+            raise click.ClickException(_mensaje_rn09_delete()) from None
+        if conn is not None and PruebaRepo(conn).exists_by_experimento(id_experimento):
+            raise click.ClickException(_mensaje_rn09_delete()) from None
         raise _error_db(exc) from None
     except (sqlite3.Error, OSError) as exc:
         if conn is not None:

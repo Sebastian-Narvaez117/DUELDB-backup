@@ -32,7 +32,7 @@
   **IDs.** CU-01; RF01; RNF04; RNF08; RN09.
   **Pruebas.** **TDD.** Pruebas CRUD + RN09 primero. Update válido; `nombre`; `descripcion`; `motores`; `escenarios`; `semilla`; `limites`; `mínimos`; `umbrales`; `repeticiones`; `umbralError`; `maxDescartes`; duraciones; `tipo`. Invalid type; rango; `mínimos`; `campo obligatorio ausente`; no original change. `Prueba` vinculada rechaza + `Experimento`, `Prueba` idénticos; sin `Prueba` permite. `id`, `Prueba`.
 
-- [ ] **1.7 `experiment delete` + RN09.**
+- [x] **1.7 `experiment delete` + RN09.**
   **Objetivo.** `dueldb experiment delete <id>`. Eliminar `Experimento`; `id` inexistente rechaza. **RN09:** `Prueba` ejecutada vinculada bloquea `delete`; sin `Prueba`, permite; no borrar `Prueba`; no borrar otros.
   **IDs.** CU-01; RF01; RNF04; RNF08; RN09.
   **Pruebas.** **TDD.** Pruebas CRUD + RN09 primero. Delete existente sin `Prueba`; `list`, `show`; `id` inexistente; no borrar `Experimento`, `Prueba` si RN09; sin `Prueba` permite; `Prueba` permanece; `Experimento`, `Prueba`, `Escenario`, `LimitesRecursos`, `MotorBD`, `nombre`, `tipo`, `clientesConcurrentes`. No commit.
