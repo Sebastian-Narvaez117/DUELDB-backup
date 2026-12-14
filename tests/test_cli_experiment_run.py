@@ -236,3 +236,139 @@ def test_run_con_ejemplo_real_yaml_create_y_run_completo(
     pruebas = _pruebas(db_path, id_experimento)
     assert len(pruebas) == 30
     assert all(p.estado == "VALIDA" for p in pruebas)
+
+
+# --- RN09 de extremo a extremo tras `run` (Feature B 1.4) ---
+
+EJEMPLO_REAL = RAIZ / "experiments" / "ejemplo-experimento.yaml"
+
+
+def _crear_desde_ejemplo_real() -> int:
+    creado = _invocar(["experiment", "create", str(EJEMPLO_REAL)])
+    assert creado.exit_code == 0, creado.output
+    return _conteo(creado.output, "id")
+
+
+def _mostrar(id_experimento: int) -> str:
+    resultado = _invocar(["experiment", "show", str(id_experimento)])
+    assert resultado.exit_code == 0, resultado.output
+    return resultado.output
+
+
+def _actualizar(id_experimento: int) -> Any:
+    return _invocar(["experiment", "update", str(id_experimento), str(EJEMPLO_REAL)])
+
+
+def _eliminar(id_experimento: int) -> Any:
+    return _invocar(["experiment", "delete", str(id_experimento)])
+
+
+def _run_completo(id_experimento: int) -> None:
+    resultado = _invocar(
+        ["experiment", "run", str(id_experimento), "--tasas-error", "0.001"]
+    )
+    assert resultado.exit_code == 0, resultado.output
+    assert _conteo(resultado.output, "validas") == 30
+
+
+def test_rn09_tras_run_completo_update_rechazado_y_show_identico(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Tras `run` completo, `update` sale ≠ 0 (RN09) y el `show` queda idéntico. RN09; RF09; CU-02."""
+    db_path = _db(tmp_path, monkeypatch, "dueldb-rn09.sqlite3")
+    id_experimento = _crear_desde_ejemplo_real()
+    show_antes = _mostrar(id_experimento)
+
+    _run_completo(id_experimento)
+    assert _mostrar(id_experimento) == show_antes
+
+    resultado = _actualizar(id_experimento)
+
+    assert resultado.exit_code != 0
+    assert "RN09" in _prefijo_campo(resultado, "id")
+    assert _mostrar(id_experimento) == show_antes
+    assert len(_pruebas(db_path, id_experimento)) == 30
+
+
+def test_rn09_tras_run_completo_delete_rechazado_y_experimento_sigue(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Tras `run` completo, `delete` sale ≠ 0 (RN09); el experimento sigue existiendo con sus pruebas. RN09; RF09; CU-02."""
+    db_path = _db(tmp_path, monkeypatch, "dueldb-rn09.sqlite3")
+    id_experimento = _crear_desde_ejemplo_real()
+    show_antes = _mostrar(id_experimento)
+    _run_completo(id_experimento)
+
+    resultado = _eliminar(id_experimento)
+
+    assert resultado.exit_code != 0
+    assert "RN09" in _prefijo_campo(resultado, "id")
+    assert _mostrar(id_experimento) == show_antes
+    assert len(_pruebas(db_path, id_experimento)) == 30
+
+
+def test_rn09_tras_run_detenido_solo_descartadas_update_y_delete_rechazados(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Con solo `DESCARTADA` guardadas (parada por `maxDescartes`), `update` y `delete` se rechazan. RN09; RF09; CU-02."""
+    db_path = _db(tmp_path, monkeypatch, "dueldb-rn09.sqlite3")
+    id_experimento = _crear_desde_ejemplo_real()
+    show_antes = _mostrar(id_experimento)
+
+    detenido = _invocar(
+        ["experiment", "run", str(id_experimento), "--tasas-error", "0.5"]
+    )
+    assert detenido.exit_code != 0
+    _prefijo_campo(detenido, "maxDescartes")
+    pruebas = _pruebas(db_path, id_experimento)
+    assert len(pruebas) == 3
+    assert all(p.estado == "DESCARTADA" for p in pruebas)
+
+    actualizado = _actualizar(id_experimento)
+    assert actualizado.exit_code != 0
+    assert "RN09" in _prefijo_campo(actualizado, "id")
+
+    eliminado = _eliminar(id_experimento)
+    assert eliminado.exit_code != 0
+    assert "RN09" in _prefijo_campo(eliminado, "id")
+
+    assert _mostrar(id_experimento) == show_antes
+    assert len(_pruebas(db_path, id_experimento)) == 3
+
+
+def test_sin_ejecutar_update_y_delete_siguen_admitidos(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Un experimento sin `Prueba` sigue admitiendo `update` y `delete`. RN09; CU-02."""
+    db_path = _db(tmp_path, monkeypatch, "dueldb-rn09.sqlite3")
+    id_experimento = _crear_desde_ejemplo_real()
+    assert _pruebas(db_path, id_experimento) == []
+
+    actualizado = _actualizar(id_experimento)
+    assert actualizado.exit_code == 0, actualizado.output
+    assert _conteo(actualizado.output, "id") == id_experimento
+
+    eliminado = _eliminar(id_experimento)
+    assert eliminado.exit_code == 0, eliminado.output
+    assert _conteo(eliminado.output, "id") == id_experimento
+
+    mostrado = _invocar(["experiment", "show", str(id_experimento)])
+    assert mostrado.exit_code != 0
+    _prefijo_campo(mostrado, "id")
+
+
+def test_run_en_un_experimento_no_afecta_a_otro_sin_ejecutar(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """El `run` de un experimento no bloquea a otro sin ejecutar: este admite `update`. RN09; CU-02."""
+    db_path = _db(tmp_path, monkeypatch, "dueldb-rn09.sqlite3")
+    id_ejecutado = _crear_desde_ejemplo_real()
+    id_sin_ejecutar = _crear_desde_ejemplo_real()
+
+    _run_completo(id_ejecutado)
+
+    actualizado = _actualizar(id_sin_ejecutar)
+    assert actualizado.exit_code == 0, actualizado.output
+    assert _conteo(actualizado.output, "id") == id_sin_ejecutar
+    assert _pruebas(db_path, id_sin_ejecutar) == []
+    assert len(_pruebas(db_path, id_ejecutado)) == 30
