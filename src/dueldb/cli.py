@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sqlite3
 from pathlib import Path
@@ -22,10 +23,13 @@ from dueldb.configuracion import (
     renderizar_plan,
 )
 from dueldb.modelo_generado.entidades import Experimento
+from dueldb.motores import MotorSimulado
+from dueldb.orquestador import DescartesAgotados, Orquestador
 
 DUELDB_DB = "DUELDB_DB"
 DUELDB_DB_DEFAULT = "dueldb.sqlite3"
 CAMPO_DB = DUELDB_DB
+CAMPO_TASAS_ERROR = "tasas-error"
 
 MOTIVO_ID_INEXISTENTE = "no existe un Experimento con id={id_experimento}"
 MOTIVO_RN09_UPDATE = "RN09: experimento con pruebas no se puede modificar"
@@ -312,6 +316,76 @@ def experiment_delete(id_experimento: int) -> None:
             conn.close()
 
     click.echo(f"{CAMPO_ID}: {id_experimento}")
+
+
+def _parsear_tasas_error(tasas_error: str | None) -> list[float]:
+    """Valida `--tasas-error` antes de abrir la base; primer token inválido rechaza. RF09; RNF04."""
+    if tasas_error is None:
+        raise click.ClickException(f"{CAMPO_TASAS_ERROR}: campo obligatorio ausente") from None
+    if not tasas_error.strip():
+        raise click.ClickException(f"{CAMPO_TASAS_ERROR}: lista vacía") from None
+
+    tasas: list[float] = []
+    for token in (trozo.strip() for trozo in tasas_error.split(",")):
+        if token == "":
+            raise click.ClickException(f"{CAMPO_TASAS_ERROR}: token vacío") from None
+        try:
+            valor = float(token)
+        except ValueError:
+            raise click.ClickException(
+                f"{CAMPO_TASAS_ERROR}: no es numérica: {token}"
+            ) from None
+        if not math.isfinite(valor):
+            raise click.ClickException(f"{CAMPO_TASAS_ERROR}: no es finita: {token}") from None
+        if not 0 <= valor <= 1:
+            raise click.ClickException(
+                f"{CAMPO_TASAS_ERROR}: fuera de [0, 1]: {token}"
+            ) from None
+        tasas.append(valor)
+    return tasas
+
+
+@experiment.command(name="run")
+@click.argument("id_experimento", metavar="<id>", type=int)
+@click.option("--tasas-error", required=False, default=None, metavar="<t1,t2,...>")
+def experiment_run(id_experimento: int, tasas_error: str | None) -> None:
+    """Ejecuta el `Experimento` con motor simulado y compuerta RN06. RF09; RN06; CU-02; RNF04."""
+    tasas = _parsear_tasas_error(tasas_error)
+
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = sqlite3.connect(os.environ.get(DUELDB_DB, DUELDB_DB_DEFAULT))
+        conn.execute("PRAGMA foreign_keys = ON")
+        crear_esquema(conn)
+
+        experimento = ExperimentoRepo(conn).get(id_experimento)
+        if experimento is None:
+            raise click.ClickException(
+                f"{CAMPO_ID}: {_motivo_id_inexistente(id_experimento)}"
+            ) from None
+
+        try:
+            resumen = Orquestador(conn, MotorSimulado(tasas)).ejecutar(experimento)
+        except DescartesAgotados as exc:
+            raise click.ClickException(
+                f"maxDescartes: motor={exc.motor} escenario={exc.escenario} "
+                f"repeticion={exc.repeticion} descartes={exc.descartes}"
+            ) from None
+    except click.ClickException:
+        if conn is not None:
+            _rollback_seguro(conn)
+        raise
+    except (sqlite3.Error, OSError) as exc:
+        if conn is not None:
+            _rollback_seguro(conn)
+        raise _error_db(exc) from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+    click.echo(f"{CAMPO_ID}: {id_experimento}")
+    click.echo(f"validas: {resumen.validas}")
+    click.echo(f"descartadas: {resumen.descartadas}")
 
 
 __all__ = ["cli"]
